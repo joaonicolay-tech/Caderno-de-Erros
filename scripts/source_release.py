@@ -21,6 +21,13 @@ VERSION = "1.1.0"
 BINARY_SIGNATURES = {
     "scripts/marca/CEI.ico": b"\x00\x00\x01\x00",
     "scripts/marca/cei-icon-512.png": b"\x89PNG\r\n\x1a\n",
+    "docs/assets/mesa-de-estudos/desempenho.png": b"\x89PNG\r\n\x1a\n",
+    "docs/assets/mesa-de-estudos/feedback.png": b"\x89PNG\r\n\x1a\n",
+    "docs/assets/mesa-de-estudos/inicializador.jpg": b"\xff\xd8\xff",
+    "docs/assets/mesa-de-estudos/painel-claro.png": b"\x89PNG\r\n\x1a\n",
+    "docs/assets/mesa-de-estudos/painel-escuro.png": b"\x89PNG\r\n\x1a\n",
+    "docs/assets/mesa-de-estudos/recomendacoes.png": b"\x89PNG\r\n\x1a\n",
+    "docs/assets/mesa-de-estudos/resolucao.png": b"\x89PNG\r\n\x1a\n",
 }
 
 

@@ -75,4 +75,3 @@ Na cópia sintética, com a porta 8765 livre, executar:
 
 Esse teste abre uma janela Tk temporária e verifica o ciclo completo com
 workers reais. A abertura do Chrome também foi conferida diretamente pelo atalho.
-
