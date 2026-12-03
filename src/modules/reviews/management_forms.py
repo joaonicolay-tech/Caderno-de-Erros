@@ -35,7 +35,7 @@ class ManualReviewInclusionForm(AccessibleReviewManagementForm):
         required=False,
     )
     confirm = forms.BooleanField(
-        label="Confirmo a inclusão de uma nova D1 manual",
+        label="Confirmo o agendamento da primeira revisão (D1) em um novo ciclo",
         required=True,
         error_messages={"required": "Confirme a inclusão para continuar."},
     )

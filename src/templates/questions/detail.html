@@ -13,59 +13,16 @@
 
   <article aria-labelledby="page-title">
     <p class="eyebrow">Catálogo de questões</p>
-    <h1 id="page-title">Detalhe da questão</h1>
-    <p class="status-badge status-{{ question.status|lower }}">Estado: {{ question.get_status_display }}</p>
-
-    <div class="button-row page-actions" aria-label="Ações da questão">
-      <a class="button-link button-secondary" href="{{ return_to }}">Voltar à consulta</a>
+    <div class="section-heading question-title">
+      <h1 id="page-title">Detalhe da questão</h1>
       {% if question.status != "ARCHIVED" %}
         <a class="button-link" href="{% url 'questions:edit' question.id %}">Editar questão</a>
-        <a class="button-link button-danger" href="{% url 'questions:archive' question.id %}">Arquivar questão</a>
-      {% endif %}
-      {% if can_correct_answer_key %}
-        <a class="button-link button-secondary" href="{% url 'questions:answer-key-correction' question.id %}">Corrigir gabarito para tentativas futuras</a>
-      {% endif %}
-      {% if question.status == "ACTIVE" %}
-        <a class="button-link button-secondary" href="{% url 'reviews:manual-inclusion' question.id %}">Incluir revisão manual</a>
-      {% endif %}
-      <a class="button-link button-danger" href="{% url 'questions:permanent-delete-preview' question.id %}">Solicitar exclusão permanente</a>
-      {% if question.status == "DRAFT" %}
-        <a class="button-link button-secondary" href="{% url 'questions:draft-activate' question.id %}">Completar e ativar</a>
       {% endif %}
     </div>
+    <p class="status-badge status-{{ question.status|lower }}">Estado: {{ question.get_status_display }}</p>
 
-    <section class="panel" aria-labelledby="classification-title">
-      <h2 id="classification-title">Classificação acadêmica</h2>
-      <dl class="summary-list">
-        <div><dt>Título provisório</dt><dd>{{ question.draft_title|default:"Não informado" }}</dd></div>
-        <div><dt>Disciplina</dt><dd>{% if question.discipline %}{{ question.discipline.name }}{% else %}Não informado{% endif %}</dd></div>
-        <div><dt>Assunto</dt><dd>{% if question.subject %}{{ question.subject.name }}{% else %}Não informado{% endif %}</dd></div>
-        <div><dt>Subassunto</dt><dd>{% if question.subsubject %}{{ question.subsubject.name }}{% else %}Não informado{% endif %}</dd></div>
-        <div><dt>Dificuldade</dt><dd>{% if question.difficulty %}{{ question.get_difficulty_display }}{% else %}Não informada{% endif %}</dd></div>
-      </dl>
-    </section>
-
-    <section class="panel" aria-labelledby="learning-history-title">
-      <h2 id="learning-history-title">Histórico de aprendizagem</h2>
-      <p>Consulte os fatos de estudo, diagnósticos e revisões já registrados para esta questão.</p>
-      <a class="button-link button-secondary" href="{% url 'reviews:timeline' question.id %}">Abrir linha do tempo de aprendizagem</a>
-    </section>
-
-    <section class="panel" aria-labelledby="origin-title">
-      <h2 id="origin-title">Origem</h2>
-      {% if origin %}
-        <dl class="summary-list">
-          <div><dt>Fonte</dt><dd>{% if origin.source %}{{ origin.source.name }} ({{ origin.source.get_source_type_display }}){% else %}Não informada{% endif %}</dd></div>
-          <div><dt>Prova ou concurso</dt><dd>{% if origin.exam %}{{ origin.exam.name }}{% if origin.exam.year %}, {{ origin.exam.year }}{% endif %}{% else %}Não informado{% endif %}</dd></div>
-          <div><dt>Banca</dt><dd>{% if origin.exam and origin.exam.board %}{{ origin.exam.board.name }}{% elif origin.board %}{{ origin.board.name }}{% else %}Não informada{% endif %}</dd></div>
-          <div><dt>Ano de referência</dt><dd>{% if origin.exam and origin.exam.year %}{{ origin.exam.year }}{% elif origin.reference_year %}{{ origin.reference_year }}{% else %}Não informado{% endif %}</dd></div>
-          <div><dt>Referência textual</dt><dd>{{ origin.reference_text|default:"Não informada" }}</dd></div>
-        </dl>
-      {% else %}
-        <p>Não informada.</p>
-      {% endif %}
-    </section>
-
+    <div class="question-layout">
+      <div class="question-reading">
     <section class="panel" aria-labelledby="content-title">
       <h2 id="content-title">Conteúdo atual</h2>
       {% if current_revision %}
@@ -93,6 +50,13 @@
       {% endif %}
     </section>
 
+    <section class="panel" aria-labelledby="learning-history-title">
+      <h2 id="learning-history-title">Histórico de aprendizagem</h2>
+      <p>Consulte os fatos de estudo, diagnósticos e revisões já registrados para esta questão.</p>
+      <a class="button-link button-secondary" href="{% url 'reviews:timeline' question.id %}">Abrir linha do tempo de aprendizagem</a>
+    </section>
+
+        <details class="content-history"><summary>Histórico de revisões de conteúdo</summary>
     <section class="panel" aria-labelledby="revisions-title">
       <h2 id="revisions-title">Histórico de revisões de conteúdo</h2>
       {% if revisions %}
@@ -123,5 +87,60 @@
         <p>Nenhuma revisão de conteúdo registrada.</p>
       {% endif %}
     </section>
+        </details>
+      </div>
+      <aside class="question-context" aria-label="Contexto e ações da questão">
+    <section class="panel" aria-labelledby="classification-title">
+      <h2 id="classification-title">Classificação acadêmica</h2>
+      <dl class="summary-list">
+        <div><dt>Título provisório</dt><dd>{{ question.draft_title|default:"Não informado" }}</dd></div>
+        <div><dt>Disciplina</dt><dd>{% if question.discipline %}{{ question.discipline.name }}{% else %}Não informado{% endif %}</dd></div>
+        <div><dt>Assunto</dt><dd>{% if question.subject %}{{ question.subject.name }}{% else %}Não informado{% endif %}</dd></div>
+        <div><dt>Subassunto</dt><dd>{% if question.subsubject %}{{ question.subsubject.name }}{% else %}Não informado{% endif %}</dd></div>
+        <div><dt>Dificuldade</dt><dd>{% if question.difficulty %}{{ question.get_difficulty_display }}{% else %}Não informada{% endif %}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="origin-title">
+      <h2 id="origin-title">Origem</h2>
+      {% if origin %}
+        <dl class="summary-list">
+          <div><dt>Fonte</dt><dd>{% if origin.source %}{{ origin.source.name }} ({{ origin.source.get_source_type_display }}){% else %}Não informada{% endif %}</dd></div>
+          <div><dt>Prova ou concurso</dt><dd>{% if origin.exam %}{{ origin.exam.name }}{% if origin.exam.year %}, {{ origin.exam.year }}{% endif %}{% else %}Não informado{% endif %}</dd></div>
+          <div><dt>Banca</dt><dd>{% if origin.exam and origin.exam.board %}{{ origin.exam.board.name }}{% elif origin.board %}{{ origin.board.name }}{% else %}Não informada{% endif %}</dd></div>
+          <div><dt>Ano de referência</dt><dd>{% if origin.exam and origin.exam.year %}{{ origin.exam.year }}{% elif origin.reference_year %}{{ origin.reference_year }}{% else %}Não informado{% endif %}</dd></div>
+          <div><dt>Referência textual</dt><dd>{{ origin.reference_text|default:"Não informada" }}</dd></div>
+        </dl>
+      {% else %}
+        <p>Não informada.</p>
+      {% endif %}
+    </section>
+
+        <details class="question-management"><summary>Gerenciar questão</summary>
+    <div class="button-row page-actions" aria-label="Ações da questão">
+      <a class="button-link button-secondary" href="{{ return_to }}">Voltar à consulta</a>
+      {% if can_correct_answer_key %}
+        <a class="button-link button-secondary" href="{% url 'questions:answer-key-correction' question.id %}">Corrigir gabarito para tentativas futuras</a>
+      {% endif %}
+      {% if question.status == "ACTIVE" %}
+        <a class="button-link button-secondary" href="{% url 'reviews:manual-inclusion' question.id %}">Incluir revisão manual</a>
+      {% endif %}
+      {% if question.status == "DRAFT" %}
+        <a class="button-link button-secondary" href="{% url 'questions:draft-activate' question.id %}">Completar e ativar</a>
+      {% endif %}
+    </div>
+
+        </details>
+        <details class="question-management">
+          <summary>Arquivamento e exclusão</summary>
+          <div class="button-row page-actions">
+            {% if question.status != "ARCHIVED" %}
+              <a class="button-link button-danger" href="{% url 'questions:archive' question.id %}">Arquivar questão</a>
+            {% endif %}
+            <a class="button-link button-danger" href="{% url 'questions:permanent-delete-preview' question.id %}">Solicitar exclusão permanente</a>
+          </div>
+        </details>
+      </aside>
+    </div>
   </article>
 {% endblock %}

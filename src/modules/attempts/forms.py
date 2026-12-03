@@ -46,7 +46,7 @@ class ConfirmationForm(StrictForm):
         label="Categoria principal do erro", queryset=ErrorCategory.objects.none(), required=False
     )
     other_description = forms.CharField(
-        label="Descrição (obrigatória para Outra)",
+        label="Descrição do erro (obrigatória se escolher Outra)",
         max_length=500,
         required=False,
         widget=forms.Textarea(attrs={"rows": 3}),
@@ -57,7 +57,7 @@ class ReviewConfirmationForm(ConfirmationForm):
     """Confirmação da revisão, com facilidade fechada e opcional."""
 
     perceived_ease = forms.ChoiceField(
-        label="Facilidade percebida",
+        label="Quão fácil foi responder?",
         choices=[("", "---"), *list(PerceivedEase.choices)],
         required=False,
     )

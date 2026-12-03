@@ -2,6 +2,7 @@
 
 {% block title %}Configurações — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <section class="narrow" aria-labelledby="page-title">
     <p class="eyebrow">Configurações</p>
@@ -10,7 +11,7 @@
 
     {% if form.non_field_errors %}
       <div class="feedback feedback-error" role="alert" tabindex="-1" autofocus>
-        <strong>Revise a alteração:</strong>
+        <strong>Confira o que precisa ser corrigido.</strong>
         {{ form.non_field_errors }}
       </div>
     {% endif %}
@@ -26,7 +27,7 @@
       </div>
 
       <div class="notice" id="timezone-impact">
-        <strong>Antes de confirmar:</strong> {{ impact_notice }}
+        <strong>Antes de confirmar</strong> {{ impact_notice }}
       </div>
 
       <div class="check-group{% if form.confirmed.errors %} field-error{% endif %}">

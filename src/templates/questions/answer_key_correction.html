@@ -2,6 +2,7 @@
 
 {% block title %}Corrigir gabarito - Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação">
     <ol>
@@ -11,11 +12,11 @@
     </ol>
   </nav>
   <h1>Corrigir gabarito para tentativas futuras</h1>
-  <p>A correção cria uma nova revisão imutável. Attempts já registradas continuam ligadas à revisão que apresentava a questão.</p>
+  <p>A correção cria uma nova versão da questão. As tentativas registradas continuam ligadas à versão em que foram respondidas.</p>
   <section class="panel" aria-labelledby="current-answer-title">
     <h2 id="current-answer-title">Gabarito atual</h2>
     <p>Questão: {{ question.draft_title|default:question.id }}</p>
-    <p>Revisão corrente: {{ revision.version_number }}</p>
+    <p>Versão atual da questão: {{ revision.version_number }}</p>
     <p>Alternativa atual: {% if current_position %}{{ current_position }}{% else %}não identificada{% endif %}</p>
   </section>
   <form method="post" aria-label="Corrigir gabarito">
@@ -32,7 +33,7 @@
         </div>
       {% endif %}
     {% endfor %}
-    {% if stale_conflict %}<p class="feedback feedback-error" role="alert">A revisão mudou. Reabra a correção para confirmar a versão corrente.</p>{% endif %}
+    {% if stale_conflict %}<p class="feedback feedback-error" role="alert">A versão da questão mudou. Reabra a correção e confira o gabarito antes de confirmar.</p>{% endif %}
     <div class="button-row">
       <button type="submit">Registrar correção</button>
       <a class="button-link button-secondary" href="{% url 'questions:detail' question.id %}">Cancelar</a>

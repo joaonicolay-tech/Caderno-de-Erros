@@ -1,26 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}Corrigir Attempt — Caderno de Erros{% endblock %}
+{% block title %}Corrigir tentativa — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação"><ol>{% for label, url in breadcrumbs %}{% if url %}<li><a href="{{ url }}">{{ label }}</a></li>{% else %}<li aria-current="page">{{ label }}</li>{% endif %}{% endfor %}</ol></nav>
-  <h1>Corrigir Attempt</h1>
+  <h1>Corrigir tentativa</h1>
   <section class="panel" aria-labelledby="attempt-title">
-    <h2 id="attempt-title">Attempt efetiva {{ impact.effective_tip_id }}</h2>
+    <h2 id="attempt-title">Tentativa atual</h2>
     <dl class="summary-list">
-      <div><dt>Questão</dt><dd>{{ attempt.question_id }}</dd></div>
-      <div><dt>Resposta observada</dt><dd>{% if attempt.selected_alternative.label %}{{ attempt.selected_alternative.label }} — {% endif %}{{ attempt.selected_alternative.text }}</dd></div>
+      <div><dt>Resposta registrada</dt><dd>{% if attempt.selected_alternative.label %}{{ attempt.selected_alternative.label }} — {% endif %}{{ attempt.selected_alternative.text }}</dd></div>
       <div><dt>Resultado</dt><dd>{% if attempt.is_correct %}Correta{% else %}Incorreta{% endif %}</dd></div>
       <div><dt>Data</dt><dd>{{ attempt.local_date|date:"d/m/Y" }}</dd></div>
-      <div><dt>Diagnóstico associado</dt><dd>{% if impact.has_classification %}Sim{% else %}Não{% endif %}</dd></div>
+      <div><dt>Erro classificado</dt><dd>{% if impact.has_classification %}Sim{% else %}Não{% endif %}</dd></div>
       <div><dt>Ciclos ativos afetados</dt><dd>{{ impact.affected_active_cycles }}</dd></div>
       <div><dt>Revisões pendentes afetadas</dt><dd>{{ impact.affected_pending_reviews }}</dd></div>
     </dl>
+    <details><summary>Identificadores do registro</summary><p>Questão <code>{{ attempt.question_id }}</code> · Tentativa <code>{{ impact.effective_tip_id }}</code></p></details>
   </section>
-  <p>Escolha anular quando o evento não deveria existir. Escolha substituir quando o evento ocorreu, mas seus dados foram registrados incorretamente.</p>
+  <p>Anule a tentativa se ela não aconteceu ou se foi registrada duas vezes. Substitua a tentativa se ela aconteceu, mas foi registrada com os dados errados.</p>
   <div class="button-row">
-    <a class="button-link button-danger" href="{% url 'attempts:void' attempt.id %}">Anular Attempt</a>
-    <a class="button-link" href="{% url 'attempts:replace' attempt.id %}">Substituir Attempt</a>
+    <a class="button-link button-danger" href="{% url 'attempts:void' attempt.id %}">Anular tentativa</a>
+    <a class="button-link" href="{% url 'attempts:replace' attempt.id %}">Substituir tentativa</a>
     <a class="button-link button-secondary" href="{% url 'reviews:timeline' attempt.question_id %}">Cancelar</a>
   </div>
 {% endblock %}

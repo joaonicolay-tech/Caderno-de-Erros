@@ -45,7 +45,7 @@ def _saved_filter_or_404(*, workspace: Workspace, saved_filter_id: uuid.UUID) ->
             owner_user_id=LOCAL_USER_ID,
         )
     except SavedFilter.DoesNotExist as error:
-        raise Http404("Filtro salvo não encontrado neste Workspace.") from error
+        raise Http404("Este filtro salvo não foi encontrado no seu espaço de estudo.") from error
 
 
 def _management_context(

@@ -1,40 +1,74 @@
 {% load static %}
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Caderno de Erros{% endblock %}</title>
+  <title>{% block title %}Caderno de Erros Inteligente (CEI){% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/cei-favicon.svg' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <script src="{% static 'js/navigation.js' %}" defer></script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
   <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
   <header class="site-header">
     <div class="shell header-content">
-      <a class="brand" href="{% url 'accounts:home' %}">Caderno de Erros</a>
-      <nav aria-label="Navegação principal">
-        <ul class="nav-list">
-          <li><a href="{% url 'accounts:home' %}">Início</a></li>
-          {% if workspace %}
-            <li><a href="{% url 'taxonomy:index' %}">Taxonomia</a></li>
-            <li><a href="{% url 'categories:list' %}">Categorias de erro</a></li>
-            <li><a href="{% url 'questions:list' %}">Questões</a></li>
-            <li><a href="{% url 'questions:quick-entry' %}">Nova questão</a></li>
-            <li><a href="{% url 'accounts:settings' %}">Configurações</a></li>
-            <li><a href="{% url 'data-management:portability' %}">Dados e backup</a></li>
-          {% endif %}
-        </ul>
-      </nav>
+      <a class="brand" href="{% url 'accounts:home' %}">
+        <img class="brand-mark" src="{% static 'img/cei-icon.svg' %}" width="56" height="56" alt="">
+        <span>Caderno de Erros Inteligente <span class="visually-hidden">(CEI)</span><span class="brand-subtitle">Mesa de Estudos</span></span>
+      </a>
+      {% if not workspace_navigation %}<nav aria-label="Navegação do primeiro acesso"><a href="{% url 'accounts:home' %}">Início</a></nav>{% endif %}
+      <div class="theme-control">
+        <button id="theme-toggle" class="button-secondary theme-toggle" type="button" aria-label="Ativar tema claro" hidden><span class="theme-icon" aria-hidden="true">◐</span><span data-theme-label>Ativar tema claro</span></button>
+        <span id="theme-status" class="visually-hidden" role="status"></span>
+        <noscript><span class="field-help">Tema escuro. Ative JavaScript para alternar o tema.</span></noscript>
+      </div>
     </div>
   </header>
-  <main id="conteudo-principal" class="shell main-content" tabindex="-1">
+  <div class="app-layout{% if not workspace_navigation %} app-layout-setup{% endif %}">
+    {% if workspace_navigation %}
+    <nav class="site-navigation" aria-label="Navegação principal">
+      <details id="workspace-menu">
+      <summary class="navigation-toggle">Menu de navegação</summary>
+      <div class="nav-groups">
+      <div class="nav-group">
+        <h2 class="nav-heading">Estudar</h2>
+        <ul class="nav-list">
+          <li><a href="{% url 'accounts:home' %}"{% if nav_current.home %} aria-current="{{ nav_current.home }}"{% endif %}>{% include "_nav_icon.html" with name="dashboard" only %}Painel de estudo</a></li>
+          <li><a href="{% url 'reviews:queue' %}"{% if nav_current.reviews %} aria-current="{{ nav_current.reviews }}"{% endif %}>{% include "_nav_icon.html" with name="reviews" only %}Revisões</a></li>
+          <li><a href="{% url 'questions:list' %}"{% if nav_current.questions %} aria-current="{{ nav_current.questions }}"{% endif %}>{% include "_nav_icon.html" with name="questions" only %}Questões</a></li>
+          <li><a href="{% url 'accounts:priority' %}"{% if nav_current.priority %} aria-current="{{ nav_current.priority }}"{% endif %}>{% include "_nav_icon.html" with name="priority" only %}O que estudar agora?</a></li>
+          <li><a class="nav-create" href="{% url 'questions:quick-entry' %}"{% if nav_current.new_question %} aria-current="{{ nav_current.new_question }}"{% endif %}>{% include "_nav_icon.html" with name="new-question" only %}Nova questão</a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <h2 class="nav-heading">Organizar</h2>
+        <ul class="nav-list">
+          <li><a href="{% url 'taxonomy:index' %}"{% if nav_current.taxonomy %} aria-current="{{ nav_current.taxonomy }}"{% endif %}>{% include "_nav_icon.html" with name="taxonomy" only %}Taxonomia</a></li>
+          <li><a href="{% url 'categories:list' %}"{% if nav_current.categories %} aria-current="{{ nav_current.categories }}"{% endif %}>{% include "_nav_icon.html" with name="categories" only %}Categorias de erro</a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <h2 class="nav-heading">Seu espaço</h2>
+        <ul class="nav-list">
+          <li><a href="{% url 'accounts:settings' %}"{% if nav_current.settings %} aria-current="{{ nav_current.settings }}"{% endif %}>{% include "_nav_icon.html" with name="settings" only %}Configurações</a></li>
+          <li><a href="{% url 'data-management:portability' %}"{% if nav_current.data %} aria-current="{{ nav_current.data }}"{% endif %}>{% include "_nav_icon.html" with name="data" only %}Dados e backup</a></li>
+        </ul>
+      </div>
+      </div>
+      </details>
+    </nav>
+    {% endif %}
+  <main id="conteudo-principal" class="shell main-content{% block main_class %}{% endblock %}" tabindex="-1">
     {% if feedback %}
       <p class="feedback feedback-success" role="status"><strong>Sucesso:</strong> {{ feedback }}</p>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="site-footer">
-    <div class="shell">{{ product_route }} <span class="product-version">Versão {{ product_version }}</span></div>
-  </footer>
+    <footer class="site-footer">
+      <div class="shell">{{ product_route }} <span class="product-version">Versão {{ product_version }}</span></div>
+    </footer>
+  </div>
 </body>
 </html>

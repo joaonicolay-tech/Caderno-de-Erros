@@ -20,15 +20,27 @@
     <fieldset class="form-section">
       <legend>Busca e filtros</legend>
       {% if form.non_field_errors %}<div class="feedback feedback-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-      <div class="filter-grid">
-        {% for field in form %}
+      <div class="filter-grid primary-filters">
+        {% for field in form %}{% if field.name == "query" or field.name == "status" or field.name == "discipline" %}
           <div class="field-group{% if field.errors %} field-error{% endif %}">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
             {% if field.errors %}<div class="errorlist" role="alert">{{ field.errors }}</div>{% endif %}
           </div>
-        {% endfor %}
+        {% endif %}{% endfor %}
       </div>
+      <details id="additional-filters" class="filter-disclosure"{% if additional_filters_open %} open{% endif %}>
+        <summary>Mais filtros — assunto, revisão e diagnóstico</summary>
+        <div class="filter-grid">
+        {% for field in form %}{% if field.name != "query" and field.name != "status" and field.name != "discipline" %}
+          <div class="field-group{% if field.errors %} field-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="errorlist" role="alert">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endif %}{% endfor %}
+        </div>
+      </details>
       <div class="button-row">
         <button type="submit">Aplicar filtros</button>
         <a class="button-link button-secondary" href="{% url 'questions:list' %}">Limpar busca e filtros</a>
@@ -36,11 +48,17 @@
     </fieldset>
   </form>
 
+  <div class="catalog-results-summary">
+  {% if result %}
+    <p class="result-count" role="status">Total: {{ result.total }} {% if result.total == 1 %}questão encontrada{% else %}questões encontradas{% endif %}.</p>
+  {% endif %}
+  <details class="saved-filter-disclosure"{% if saved_filters_need_attention %} open{% endif %}>
+    <summary>Filtros salvos e salvar consulta{% if saved_filters %} · {{ saved_filters|length }}{% endif %}{% if saved_filters_need_attention %} — precisa de ajuste{% endif %}</summary>
   {% if form.is_valid %}
     <form method="post" action="{% url 'search:create-filter' %}" class="panel" aria-labelledby="save-filter-title">
       {% csrf_token %}
       <h2 id="save-filter-title">Salvar filtros atuais</h2>
-      <p>O filtro guardará somente os critérios desta lista; a página atual não será salva.</p>
+      <p>Você pode salvar os filtros desta busca para usar depois. O número da página fica de fora.</p>
       <label for="saved-filter-name">Nome do filtro</label>
       <input id="saved-filter-name" name="name" maxlength="80" required aria-describedby="saved-filter-name-help">
       <p id="saved-filter-name-help" class="field-help">Use um nome único para cada filtro desta lista.</p>
@@ -60,12 +78,13 @@
               <span class="notice">Precisa de ajuste: {{ compatibility_problem }}</span>
             {% endif %}
             {% if compatibility_problem %}
-              <span aria-label="Filtro indisponível">Aplicar indisponível</span>
-            {% else %}
-              <a href="{% url 'search:apply-filter' saved_filter.id %}">Aplicar</a>
+              <span class="muted" aria-label="Filtro indisponível">Filtro indisponível para aplicação</span>
             {% endif %}
-            <a href="{% url 'search:rename-filter' saved_filter.id %}">Renomear</a>
-            <a href="{% url 'search:delete-filter' saved_filter.id %}">Excluir</a>
+            <div class="item-actions">
+              {% if not compatibility_problem %}<a class="action-link" href="{% url 'search:apply-filter' saved_filter.id %}">Aplicar</a>{% endif %}
+              <a class="action-link action-link-secondary" href="{% url 'search:rename-filter' saved_filter.id %}">Renomear</a>
+              <a class="action-link action-link-danger" href="{% url 'search:delete-filter' saved_filter.id %}">Excluir</a>
+            </div>
           </li>
         {% endfor %}
       </ul>
@@ -73,6 +92,10 @@
       <p class="empty-state">Nenhum filtro salvo para esta lista.</p>
     {% endif %}
   </section>
+
+  </details>
+
+  </div>
 
   {% if page_notice %}<p class="notice" role="status">{{ page_notice }}</p>{% endif %}
   {% if active_filters %}
@@ -83,30 +106,29 @@
   {% endif %}
 
   {% if result %}
-    <p class="result-count" role="status">Total: {{ result.total }} {% if result.total == 1 %}questão encontrada{% else %}questões encontradas{% endif %}.</p>
     {% if result.page.object_list %}
       <ol class="question-list" start="{{ result.page.start_index }}">
         {% for item in result.page.object_list %}
           <li>
-            <article class="question-card" aria-labelledby="question-{{ item.question.id }}">
-              <div>
-                <h2 id="question-{{ item.question.id }}"><a href="{% url 'questions:detail' item.question.id %}">{% if item.question.draft_title %}{{ item.question.draft_title }}{% else %}Questão {{ item.question.id|slice:":8" }}{% endif %}</a></h2>
+            <article class="question-card catalog-question" aria-labelledby="question-{{ item.question.id }}">
+              <div class="catalog-reading">
+                <h2 id="question-{{ item.question.id }}"><a class="reading-link" href="{% url 'questions:detail' item.question.id %}">{% if item.question.draft_title %}{{ item.question.draft_title }}{% else %}Questão {{ item.question.id|slice:":8" }}{% endif %}</a></h2>
                 <p class="status-badge status-{{ item.question.status|lower }}">Estado: {{ item.question.get_status_display }}</p>
                 <p class="preserve-lines">{{ item.stem|default:"Conteúdo ainda não informado." }}</p>
                 {% if item.explanation %}<p class="muted">Explicação: {{ item.explanation }}</p>{% endif %}
                 <p class="muted">{% if item.question.discipline %}{{ item.question.discipline.name }}{% else %}Sem disciplina{% endif %} · {% if item.question.subject %}{{ item.question.subject.name }}{% else %}Sem assunto{% endif %}{% if item.question.subsubject %} · {{ item.question.subsubject.name }}{% endif %}</p>
               </div>
-              <a class="button-link button-secondary" href="{% url 'questions:detail' item.question.id %}?return_to={{ return_to|urlencode }}">Abrir detalhe</a>
-              {% if item.question.status == "ACTIVE" %}<a class="button-link" href="{% url 'attempts:initial' item.question.id %}">Responder</a>{% endif %}
+              <div class="catalog-actions"><a class="button-link button-secondary" href="{% url 'questions:detail' item.question.id %}?return_to={{ return_to|urlencode }}">Abrir detalhe</a>
+              {% if item.question.status == "ACTIVE" %}<a class="button-link" href="{% url 'attempts:initial' item.question.id %}">Responder</a>{% endif %}</div>
             </article>
           </li>
         {% endfor %}
       </ol>
       {% if result.page.paginator.num_pages > 1 %}
-        <nav class="pagination" aria-label="Paginas de questões">
-          {% if result.page.has_previous %}<a href="?{{ query_without_page }}{% if query_without_page %}&amp;{% endif %}page={{ result.page.previous_page_number }}">Página anterior</a>{% endif %}
+        <nav class="pagination" aria-label="Páginas de questões">
+          {% if result.page.has_previous %}<a class="action-link" href="?{{ query_without_page }}{% if query_without_page %}&amp;{% endif %}page={{ result.page.previous_page_number }}">Página anterior</a>{% endif %}
           <span>Página {{ result.page.number }} de {{ result.page.paginator.num_pages }}</span>
-          {% if result.page.has_next %}<a href="?{{ query_without_page }}{% if query_without_page %}&amp;{% endif %}page={{ result.page.next_page_number }}">Próxima página</a>{% endif %}
+          {% if result.page.has_next %}<a class="action-link" href="?{{ query_without_page }}{% if query_without_page %}&amp;{% endif %}page={{ result.page.next_page_number }}">Próxima página</a>{% endif %}
         </nav>
       {% endif %}
     {% else %}

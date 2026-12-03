@@ -392,6 +392,6 @@ def test_ct142_list_template_is_semantic_keyboard_accessible_and_responsive() ->
     assert '<form method="get" aria-label="Buscar e filtrar questões">' in template
     assert "<fieldset" in template and "<legend>" in template
     assert 'role="status"' in template
-    assert 'aria-label="Paginas de questões"' in template
+    assert 'aria-label="Páginas de questões"' in template
     assert not re.search(r'tabindex="[1-9]', template)
     assert ".filter-grid" in css and "flex-wrap: wrap" in css

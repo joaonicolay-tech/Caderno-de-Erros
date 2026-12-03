@@ -8,12 +8,12 @@ from django import forms
 from modules.questions.models import Alternative
 
 _VOID_REASONS = (
-    ("EVENT_DID_NOT_OCCUR", "O evento não ocorreu"),
+    ("EVENT_DID_NOT_OCCUR", "A tentativa não aconteceu"),
     ("DUPLICATE_EVENT", "Registro duplicado"),
 )
 _REPLACEMENT_REASONS = (
     ("ANSWER_RECORDED_INCORRECTLY", "A resposta foi registrada incorretamente"),
-    ("CONTEXT_RECORDED_INCORRECTLY", "O contexto foi registrado incorretamente"),
+    ("CONTEXT_RECORDED_INCORRECTLY", "Os dados da tentativa foram registrados incorretamente"),
 )
 
 
@@ -30,7 +30,7 @@ class AttemptVoidForm(AccessibleCorrectionForm):
     correlation_id = forms.UUIDField(widget=forms.HiddenInput)
     reason_code = forms.ChoiceField(label="Motivo da anulação", choices=_VOID_REASONS)
     confirm = forms.BooleanField(
-        label="Confirmo que este evento não deveria permanecer como fato válido",
+        label="Confirmo que esta tentativa deve ser anulada",
         required=True,
         error_messages={"required": "Confirme a anulação para continuar."},
     )
@@ -41,11 +41,11 @@ class AttemptReplacementForm(AccessibleCorrectionForm):
     correlation_id = forms.UUIDField(widget=forms.HiddenInput)
     idempotency_key = forms.UUIDField(widget=forms.HiddenInput)
     selected_alternative = forms.ModelChoiceField(
-        label="Resposta registrada corretamente",
+        label="Resposta que deveria ter sido registrada",
         queryset=Alternative.objects.none(),
     )
     perceived_ease = forms.ChoiceField(
-        label="Facilidade percebida (opcional)",
+        label="Quão fácil foi responder? (opcional)",
         choices=(
             ("", "Não informar"),
             ("EASY", "Fácil"),
@@ -56,7 +56,7 @@ class AttemptReplacementForm(AccessibleCorrectionForm):
     )
     reason_code = forms.ChoiceField(label="Motivo da substituição", choices=_REPLACEMENT_REASONS)
     confirm = forms.BooleanField(
-        label="Confirmo a criação de uma nova Attempt e a anulação da atual",
+        label="Confirmo que uma nova tentativa será registrada e a atual será anulada",
         required=True,
         error_messages={"required": "Confirme a substituição para continuar."},
     )

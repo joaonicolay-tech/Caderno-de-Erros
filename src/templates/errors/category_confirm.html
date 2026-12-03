@@ -2,6 +2,7 @@
 
 {% block title %}{{ title }} — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação">
     <ol>{% for label, url in breadcrumbs %}{% if url %}<li><a href="{{ url }}">{{ label }}</a></li>{% else %}<li aria-current="page">{{ label }}</li>{% endif %}{% endfor %}</ol>

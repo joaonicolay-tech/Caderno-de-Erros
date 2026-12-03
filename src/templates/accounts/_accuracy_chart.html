@@ -1,0 +1,26 @@
+<section data-performance-panel="{{ chart }}" aria-labelledby="chart-{{ chart }}-title"{% if selected_chart != chart %} hidden{% endif %}>
+  <h3 id="chart-{{ chart }}-title">{{ title }}</h3>
+  {% if performance.rows %}
+    <p class="field-help">Taxa de acerto de 0% a 100%. Sem dados indica que ainda não há respostas válidas no grupo.</p>
+    <div class="chart-scroll" role="region" aria-label="{{ title }}" tabindex="0">
+      <ul class="chart-bars">
+        {% for row in performance.rows %}
+          <li>
+            <div class="chart-bar-label">
+              <strong>{{ row.group_name }}</strong>
+              <span>{% if row.accuracy.percent is None %}Sem dados{% else %}<strong>{{ row.accuracy.percent|floatformat:1 }}%</strong> · {{ row.accuracy.numerator }} de {{ row.accuracy.denominator }}{% endif %}</span>
+            </div>
+            {% if row.accuracy.percent is not None %}<meter class="chart-bar" min="0" max="100" value="{{ row.accuracy.percent|floatformat:'6u' }}" aria-hidden="true"></meter>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <p class="empty-state">Ainda não há grupos cadastrados para comparar.</p>
+  {% endif %}
+  <details class="chart-details">
+    <summary>Dados detalhados<span class="visually-hidden"> · {{ title }}</span></summary>
+    <p class="field-help">As tentativas válidas são agrupadas pela classificação atual de cada questão. A taxa fica como “Sem dados” quando o grupo não tem tentativas válidas.</p>
+    {% include "accounts/_performance_table.html" with breakdown=performance table_labelledby="chart-"|add:chart|add:"-title" %}
+  </details>
+</section>

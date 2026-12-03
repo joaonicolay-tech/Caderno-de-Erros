@@ -246,6 +246,17 @@ def question_list(request: HttpRequest) -> HttpResponse:
             "current_query": urlencode(parameters, doseq=True),
             "feedback": _list_feedback(request),
             "saved_filters": saved_filters,
+            "additional_filters_open": any(
+                request.GET.get(name) or form[name].errors
+                for name in (
+                    "subject",
+                    "subsubject",
+                    "review_status",
+                    "initial_result",
+                    "error_category",
+                )
+            ),
+            "saved_filters_need_attention": any(problem for _, problem in saved_filters),
             "filter_payload_json": json.dumps(
                 payload_from_search_form(form) if form.is_valid() else {},
                 ensure_ascii=True,
@@ -538,7 +549,9 @@ def answer_key_correction(request: HttpRequest, question_id: uuid.UUID) -> HttpR
     question = _question_or_404(workspace=workspace, question_id=question_id)
     revision = get_current_revision(workspace_id=workspace.id, question_id=question.id)
     if revision is None:
-        raise Http404("A questão não possui revisão corrente para corrigir.")
+        raise Http404(
+            "Esta questão ainda não tem uma versão ativa cujo gabarito possa ser corrigido."
+        )
     alternatives = list(revision.alternatives.order_by("position", "id"))
     current_position = next(
         (item.position for item in alternatives if item.id == revision.correct_alternative_id),
@@ -591,24 +604,24 @@ def answer_key_correction(request: HttpRequest, question_id: uuid.UUID) -> HttpR
 
 
 _DELETION_BLOCKER_LABELS = {
-    "CROSS_WORKSPACE_REFERENCE": "Foi encontrada uma referência de outro Workspace.",
-    "REVISION_EXTERNAL_REFERENCE": "Uma revisão possui referência externa ao agregado.",
-    "SHARED_CROSS_WORKSPACE_REFERENCE": "Uma dependência compartilhada pertence a outro Workspace.",
-    "ATTEMPT_EXTERNAL_REFERENCE": "Uma Attempt possui referência externa ao agregado.",
-    "CYCLE_EXTERNAL_REFERENCE": "Um ciclo de Review possui referência externa ao agregado.",
-    "REVIEW_EXTERNAL_REFERENCE": "Uma Review possui referência externa ao agregado.",
-    "EXTERNAL_DEPENDENCY": "Existe dependência fora do agregado autorizado.",
-    "RECEIPT_RETENTION": "Um recibo ainda está no período mínimo de retenção.",
-    "TRANSIENT_CONTEXT": "Há contexto de resposta temporário ainda válido.",
+    "CROSS_WORKSPACE_REFERENCE": "Foi encontrada uma referência de outro espaço de estudo.",
+    "REVISION_EXTERNAL_REFERENCE": "Uma versão do enunciado está ligada a um registro de fora desta questão.",
+    "SHARED_CROSS_WORKSPACE_REFERENCE": "Uma dependência compartilhada pertence a outro espaço de estudo.",
+    "ATTEMPT_EXTERNAL_REFERENCE": "Uma tentativa aponta para um registro fora desta questão.",
+    "CYCLE_EXTERNAL_REFERENCE": "Um ciclo de revisão está ligado a um registro de fora desta questão.",
+    "REVIEW_EXTERNAL_REFERENCE": "Uma revisão de estudo está ligada a um registro de fora desta questão.",
+    "EXTERNAL_DEPENDENCY": "Há um registro vinculado de fora desta questão.",
+    "RECEIPT_RETENTION": "Um comprovante de operação ainda está no prazo mínimo de guarda.",
+    "TRANSIENT_CONTEXT": "Há uma resposta em andamento para esta questão.",
 }
 
 _DELETION_IMPACT_LABELS = {
-    "questions": "Questions",
+    "questions": "Questões",
     "revisions": "Revisões de conteúdo",
     "alternatives": "Alternativas históricas",
-    "attempts": "Attempts históricas",
-    "reviews": "Reviews",
-    "cycles": "Ciclos de Review",
+    "attempts": "Tentativas no histórico",
+    "reviews": "Revisões de estudo",
+    "cycles": "Ciclos de revisão",
     "schedule_changes": "Reagendamentos",
     "classifications": "Classificações",
     "classification_revisions": "Revisões de classificação",
@@ -627,7 +640,7 @@ def permanent_delete_preview(request: HttpRequest, question_id: uuid.UUID) -> Ht
     try:
         preview = service.preview(question_id=question.id)
     except Question.DoesNotExist as error:
-        raise Http404("Questão não encontrada neste Workspace.") from error
+        raise Http404("Questão não encontrada neste espaço de estudo.") from error
 
     form = PermanentQuestionDeleteForm(
         request.POST if request.method == "POST" else None,
@@ -644,7 +657,7 @@ def permanent_delete_preview(request: HttpRequest, question_id: uuid.UUID) -> Ht
     if request.method == "POST" and form.is_valid():
         if not preview.eligible:
             stale_conflict = True
-            form.add_error(None, "O preview atual está bloqueado; nenhuma exclusão foi aplicada.")
+            form.add_error(None, "A exclusão está bloqueada; nenhuma exclusão foi aplicada.")
         else:
             backup_path = None
             restore_path = None
@@ -684,7 +697,7 @@ def permanent_delete_preview(request: HttpRequest, question_id: uuid.UUID) -> Ht
                 stale_conflict = True
                 form.add_error(
                     None,
-                    "O estado mudou ou a confirmação não é mais válida. A exclusão não ocorreu; abra um novo preview.",
+                    "O estado mudou ou a confirmação não é mais válida. A exclusão não ocorreu; confira o impacto novamente.",
                 )
             except (DataManagementError, OSError, ValueError, DatabaseError):
                 if deletion_completed:
@@ -693,9 +706,9 @@ def permanent_delete_preview(request: HttpRequest, question_id: uuid.UUID) -> Ht
                 form.add_error(
                     None,
                     (
-                        "O backup ou restore isolado não foi validado. A exclusão não ocorreu; preserve eventuais artefatos e tente novamente."
+                        "Não foi possível verificar o backup ou o teste de restauração. A questão foi preservada. Guarde os arquivos gerados e tente novamente."
                         if backup_failure
-                        else "A exclusão não foi concluída. O agregado permanece disponível; abra um novo preview."
+                        else "A exclusão não foi concluída. A questão continua disponível. Confira novamente o que seria excluído."
                     ),
                 )
 
@@ -723,7 +736,7 @@ def permanent_delete_preview(request: HttpRequest, question_id: uuid.UUID) -> Ht
             "breadcrumbs": [
                 ("Início", reverse("accounts:home")),
                 ("Detalhe da questão", reverse("questions:detail", args=[question.id])),
-                ("Preview de exclusão permanente", ""),
+                ("Impacto da exclusão permanente", ""),
             ],
         },
         status=409 if stale_conflict else 400 if request.method == "POST" and form.errors else 200,

@@ -1,0 +1,27 @@
+<section aria-labelledby="evaluation-heading" class="answer-evaluation">
+  <div class="evaluation-summary {% if is_correct %}feedback-success{% else %}feedback-error{% endif %}">
+    <h2 id="evaluation-heading"><span aria-hidden="true">{% if is_correct %}✓{% else %}✕{% endif %}</span> {% if is_correct %}Resposta correta{% else %}Resposta incorreta{% endif %}</h2>
+    {% if not is_correct %}<p>Confira o gabarito e classifique o erro antes de confirmar.</p>{% endif %}
+  </div>
+  <details class="study-question evaluated-question" open>
+    <summary>Enunciado</summary>
+    <p class="preserve-lines">{{ stem }}</p>
+  </details>
+  <h3 id="evaluated-options-heading">Alternativas</h3>
+  <ol class="evaluated-options" aria-labelledby="evaluated-options-heading">
+    {% for option in evaluated_options %}
+      <li class="evaluated-option{% if option.correct %} feedback-success{% elif option.selected %} feedback-error{% endif %}">
+        <p class="preserve-lines">{{ option.text }}</p>
+        {% if option.selected or option.correct %}
+          <p class="evaluated-option-labels">
+            {% if option.selected %}<span>Sua resposta{% if option.correct %} (correta){% else %} (incorreta){% endif %}</span>{% endif %}
+            {% if option.correct %}<span>Gabarito</span>{% endif %}
+          </p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  {% if explanation %}<section aria-labelledby="explanation-title"><h3 id="explanation-title">Explicação</h3><p class="preserve-lines">{{ explanation }}</p></section>{% endif %}
+  {% if trap_note %}<section aria-labelledby="trap-note-title"><h3 id="trap-note-title">Pegadinha</h3><p class="preserve-lines">{{ trap_note }}</p></section>{% endif %}
+  {% if notes %}<section aria-labelledby="notes-title"><h3 id="notes-title">Observações</h3><p class="preserve-lines">{{ notes }}</p></section>{% endif %}
+</section>

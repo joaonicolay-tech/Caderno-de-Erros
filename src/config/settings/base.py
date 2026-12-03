@@ -53,7 +53,10 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "src" / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
-            "context_processors": ["shared.application.context_processors.product_identity"],
+            "context_processors": [
+                "shared.application.context_processors.product_identity",
+                "shared.application.context_processors.navigation",
+            ],
         },
     },
 ]

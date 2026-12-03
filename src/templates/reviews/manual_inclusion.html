@@ -2,6 +2,7 @@
 
 {% block title %}Incluir revisão manual — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação">
     <ol>
@@ -13,7 +14,7 @@
   <h1>Incluir revisão manual</h1>
   <section class="panel" aria-labelledby="question-title">
     <h2 id="question-title">{{ question.draft_title|default:question.id }}</h2>
-    <p>O serviço verificará se a questão pode iniciar um ciclo manual. Se elegível, será criada uma nova D1; nenhuma Attempt será criada ou alterada.</p>
+    <p>Se a questão puder entrar em um novo ciclo, o CEI agendará a primeira revisão (D1). Nenhuma tentativa será criada nem alterada.</p>
   </section>
   <form method="post">
     {% csrf_token %}

@@ -2,18 +2,18 @@
 {% block title %}Linha do tempo — Caderno de Erros{% endblock %}
 {% block content %}
   <h1>Linha do tempo</h1>
-  <p>Fatos históricos, inclusive após arquivamento.</p>
-  <ol>
+  <p>Acompanhe o que aconteceu com esta questão, inclusive após o arquivamento.</p>
+  <ol class="learning-timeline">
     {% for event in events %}
-      <li>
-        <time datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at }}</time> — {{ event.label }}
-        {% if event.revision_number %} — revisão apresentada {{ event.revision_number }}{% endif %}
+      <li class="timeline-event">
+        <time class="timeline-date" datetime="{{ event.occurred_at|date:'c' }}">{{ event.occurred_at }}</time> — {{ event.label }}
+        {% if event.revision_number %} — versão da questão {{ event.revision_number }}{% endif %}
         {% if event.correction_available %}
-          <a href="{% url 'attempts:correction-preview' event.source_id %}">Corrigir Attempt</a>
+          <a class="action-link" href="{% url 'attempts:correction-preview' event.source_id %}">Corrigir tentativa</a>
         {% endif %}
       </li>
     {% empty %}
-      <li>Nenhum fato de aprendizagem registrado.</li>
+      <li class="timeline-event">Ainda não há atividades no histórico desta questão.</li>
     {% endfor %}
   </ol>
 {% endblock %}

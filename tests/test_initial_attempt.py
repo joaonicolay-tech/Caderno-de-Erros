@@ -359,6 +359,12 @@ def test_http_protection_csrf_escape_and_confirmation(
     feedback_html = page.content.decode()
     assert "explanation-title" in feedback_html and "trap-note-title" in feedback_html
     assert "notes-title" not in feedback_html
+    assert 'class="study-question evaluated-question" open' in feedback_html
+    assert "&lt;script&gt;" in feedback_html and "<script>" not in feedback_html
+    assert feedback_html.index("opcao-um") < feedback_html.index("opcao-dois")
+    assert 'class="evaluated-option feedback-success"' in feedback_html
+    assert "Sua resposta (correta)" in feedback_html and "Gabarito" in feedback_html
+    assert counts() == (0, 0, 0, 0, 0)
     confirmation = page.context["confirmation"]
     token = confirmation.initial["token"]
     submit = {
@@ -449,7 +455,10 @@ def test_http_cancel_session_and_unknown_fields(
         follow=True,
     )
     token = page.context["confirmation"].initial["token"]
-    assert client.post(url, {"action": "cancel", "token": token}, follow=True).status_code == 200
+    cancelled = client.post(url, {"action": "cancel", "token": token}, follow=True)
+    assert cancelled.status_code == 200
+    assert "evaluated-option" not in cancelled.content.decode()
+    assert "data-eliminate-alternatives" in cancelled.content.decode()
     assert counts() == (0, 0, 0, 0, 0)
 
 
@@ -632,6 +641,11 @@ def test_http_error_diagnosis_recovery_and_expiration(
     }
     page = client.post(url, submit)
     assert page.status_code == 400 and page.context["confirmation"].errors
+    feedback_html = page.content.decode()
+    assert "Sua resposta (incorreta)" in feedback_html
+    assert 'class="evaluated-option feedback-error"' in feedback_html
+    assert 'class="evaluated-option feedback-success"' in feedback_html
+    assert "Gabarito" in feedback_html
     assert counts() == (0, 0, 0, 0, 0)
     submit["other_description"] = "diagnostico sintetico"
     with monkeypatch.context() as patch:

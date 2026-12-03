@@ -54,10 +54,12 @@ def _correction_preview(
         impact = service.preview(attempt_id=attempt_id)
         chain = resolve_attempt_chain(workspace_id=workspace.id, attempt_id=attempt_id)
     except (AttemptCorrectionConflictError, AttemptChainError) as error:
-        raise Http404("Attempt não disponível para correção neste Workspace.") from error
+        raise Http404(
+            "Esta tentativa não está disponível para correção neste espaço de estudo."
+        ) from error
     tip = chain.tip
     if tip is None or tip.id != impact.effective_tip_id:
-        raise Http404("A ponta efetiva não está disponível.")
+        raise Http404("A tentativa atual não está disponível.")
     return impact, tip
 
 
@@ -78,7 +80,7 @@ def correction_preview(request: HttpRequest, attempt_id: uuid.UUID) -> HttpRespo
             "breadcrumbs": [
                 ("Início", reverse("accounts:home")),
                 ("Linha do tempo", reverse("reviews:timeline", args=[tip.question_id])),
-                ("Corrigir Attempt", ""),
+                ("Corrigir tentativa", ""),
             ],
         },
     )
@@ -127,7 +129,7 @@ def void_attempt(request: HttpRequest, attempt_id: uuid.UUID) -> HttpResponse:
             "breadcrumbs": [
                 ("Início", reverse("accounts:home")),
                 ("Linha do tempo", reverse("reviews:timeline", args=[attempt.question_id])),
-                ("Anular Attempt", ""),
+                ("Anular tentativa", ""),
             ],
         },
         status=409 if stale_conflict else 400 if request.method == "POST" and form.errors else 200,
@@ -183,7 +185,7 @@ def replace_attempt(request: HttpRequest, attempt_id: uuid.UUID) -> HttpResponse
             "breadcrumbs": [
                 ("Início", reverse("accounts:home")),
                 ("Linha do tempo", reverse("reviews:timeline", args=[attempt.question_id])),
-                ("Substituir Attempt", ""),
+                ("Substituir tentativa", ""),
             ],
         },
         status=409 if stale_conflict else 400 if request.method == "POST" and form.errors else 200,
@@ -223,7 +225,7 @@ def initial(request: HttpRequest, question_id: uuid.UUID) -> HttpResponse:
                 "attempts/initial.html",
                 {
                     "error": (
-                        "Falha de persistência. Reenvie a confirmação com a mesma chave."
+                        "Não foi possível salvar. Envie novamente a mesma confirmação."
                         if status == 503
                         else "Não foi possível continuar esta resposta. Reabra a questão e tente novamente."
                     ),
@@ -295,7 +297,7 @@ def _journey(
                 (
                     "Selecione uma categoria. Outra exige uma descrição."
                     if error.code == "INVALID_DIAGNOSIS"
-                    else "Falha de persistência. Reenvie esta confirmação com os mesmos dados."
+                    else "Não foi possível salvar. Tente confirmar de novo com os mesmos dados."
                 ),
             )
             return render(

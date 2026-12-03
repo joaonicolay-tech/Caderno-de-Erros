@@ -414,6 +414,15 @@ def test_ct139_detail_is_faithful_for_draft_active_and_archived_without_future_d
     assert "Difícil" in active_html
     assert "Estado: Arquivada" in archived_html
     assert "Enunciado arquivado" in archived_html
+    for question, html in ((draft, draft_html), (active, active_html)):
+        edit_path = reverse("questions:edit", args=[question.id])
+        assert html.count(f'href="{edit_path}"') == 1
+        assert html.index(f'href="{edit_path}"') < html.index(
+            '<details class="question-management">'
+        )
+        archive_path = reverse("questions:archive", args=[question.id])
+        assert html.index("Arquivamento e exclusão") < html.index(f'href="{archive_path}"')
+    assert f'href="{reverse("questions:edit", args=[archived.id])}"' not in archived_html
     for html in (draft_html, active_html, archived_html):
         lowered = html.lower()
         assert "fila" not in lowered

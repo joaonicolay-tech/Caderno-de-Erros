@@ -1,45 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Resposta inicial — Caderno de Erros{% endblock %}
 {% block content %}
+<div class="study-workspace"><article class="answer-reading">
 {% if already_answered %}{% else %}<h1>{% if correct_attempt_confirmed %}Resposta correta{% else %}Resposta inicial{% endif %}</h1>{% endif %}
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 {% if already_answered %}
   <h1>Quest&atilde;o j&aacute; respondida</h1>
   <p role="status">A tentativa inicial desta questão já foi registrada.</p>
   <p>Voc&ecirc; pode consultar o hist&oacute;rico ou verificar suas revis&otilde;es.</p>
-  <p><a href="{% url 'reviews:timeline' question_id %}">Ver hist&oacute;rico da quest&atilde;o</a></p>
-  <p><a href="{% url 'reviews:queue' %}">Ver revis&otilde;es</a></p>
-{% elif question_id %}<p><a href="{% url 'attempts:initial' question_id %}">Reabrir questão</a></p>{% endif %}
+  <p><a class="action-link" href="{% url 'reviews:timeline' question_id %}">Ver hist&oacute;rico da quest&atilde;o</a></p>
+  <p><a class="action-link" href="{% url 'reviews:queue' %}">Ver revis&otilde;es</a></p>
+{% elif question_id %}<p><a class="action-link" href="{% url 'attempts:initial' question_id %}">Reabrir questão</a></p>{% endif %}
 {% if correct_attempt_confirmed %}
   <p role="status">Você acertou. Sua tentativa foi registrada.</p>
   <p>Esta questão já faz parte do seu ciclo de revisão.</p>
-  <p><a href="{% url 'reviews:queue' %}">Ver revisões</a></p>
+  <p><a class="action-link" href="{% url 'reviews:queue' %}">Ver revisões</a></p>
 {% elif receipt %}
   <p role="status">Tentativa confirmada com sucesso.</p>
 {% endif %}
-{% if answer %}
-  <p class="preserve-lines">{{ stem }}</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ answer.as_p }}
-    <button name="action" value="answer">Avaliar resposta</button>
-  </form>
-{% endif %}
+{% if answer %}{% include "attempts/_answer_form.html" %}{% endif %}
 {% if confirmation %}
-  <p role="status">{% if is_correct %}Resposta correta.{% else %}Resposta incorreta. Classifique o erro para confirmar.{% endif %}</p>
-  <p>Gabarito: {{ correction }}</p>
-  {% if explanation %}<section aria-labelledby="explanation-title"><h2 id="explanation-title">Explica&ccedil;&atilde;o</h2><p class="preserve-lines">{{ explanation }}</p></section>{% endif %}
-  {% if trap_note %}<section aria-labelledby="trap-note-title"><h2 id="trap-note-title">Pegadinha</h2><p class="preserve-lines">{{ trap_note }}</p></section>{% endif %}
-  {% if notes %}<section aria-labelledby="notes-title"><h2 id="notes-title">Observa&ccedil;&otilde;es</h2><p class="preserve-lines">{{ notes }}</p></section>{% endif %}
+  {% include "attempts/_evaluation.html" %}
   <p>A avaliação expira em 15 minutos. Até confirmar, não há tentativa registrada.</p>
-  <form method="post">
+  <form method="post" class="study-answer-form">
     {% csrf_token %}{{ confirmation.as_p }}
     <button name="action" value="confirm">Confirmar tentativa</button>
   </form>
-  <form method="post">
+  <form method="post" class="study-answer-form">
     {% csrf_token %}{{ cancel.as_p }}
-    <button name="action" value="cancel">Cancelar resposta</button>
+    <button class="button-secondary" name="action" value="cancel">Cancelar resposta</button>
   </form>
 {% endif %}
-<p><a href="{% url 'questions:list' %}">Voltar às questões</a></p>
+<p><a class="action-link" href="{% url 'questions:list' %}">Voltar às questões</a></p>
+</article><aside class="study-context" aria-label="Etapa de estudo">
+  <p class="eyebrow">Seu estudo</p>
+  {% if answer %}<h2>Responder</h2><p>Leia o enunciado e selecione uma alternativa.</p><p class="field-help">Avalie a resposta para consultar o resultado e seguir à confirmação.</p>
+  {% elif confirmation %}<h2>Conferir e confirmar</h2><p>Revise o resultado e preencha o diagnóstico solicitado.</p><p class="field-help">A avaliação expira em 15 minutos. Até confirmar, não há tentativa registrada.</p>
+  {% elif receipt or correct_attempt_confirmed or already_answered %}<h2>Registro disponível</h2><p>Consulte o histórico e as revisões para continuar seu estudo.</p>
+  {% else %}<h2>Etapa de estudo</h2><p>Confira a mensagem apresentada antes de continuar.</p>{% endif %}
+</aside></div>
 {% endblock %}

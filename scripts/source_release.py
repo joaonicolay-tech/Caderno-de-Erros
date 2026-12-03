@@ -16,7 +16,12 @@ from typing import Any
 
 CODE = Path(__file__).absolute().parents[1]
 MANIFEST = "SOURCE-MANIFEST.json"
-V014 = "fb940bdc2903e2ea4e8875c297ef20c1737cfa7e85f4c505a4601761e0794b3c"  # pragma: allowlist secret -- public candidate digest
+RELEASE_MANIFEST = "RELEASE-MANIFEST.json"
+VERSION = "1.1.0"
+BINARY_SIGNATURES = {
+    "scripts/marca/CEI.ico": b"\x00\x00\x01\x00",
+    "scripts/marca/cei-icon-512.png": b"\x89PNG\r\n\x1a\n",
+}
 
 
 def digest(data: bytes) -> str:
@@ -94,28 +99,42 @@ def payload(code: Path = CODE) -> dict[str, bytes]:
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError("Source must be a regular unaliased file")
         raw = path.read_bytes()
-        raw.decode("utf-8")
-        result[name] = raw.replace(b"\r\n", b"\n")
+        if signature := BINARY_SIGNATURES.get(name):
+            if not raw.startswith(signature):
+                raise ValueError("Unexpected format for bundled graphic")
+            result[name] = raw
+        else:
+            raw.decode("utf-8")
+            result[name] = raw.replace(b"\r\n", b"\n")
     return result
 
 
-def archive_bytes(files: dict[str, bytes]) -> bytes:
-    if len({p.casefold() for p in files}) != len(files) or MANIFEST in files:
+def archive_bytes(files: dict[str, bytes], *, installed: bool = False) -> bytes:
+    reserved = {MANIFEST.casefold(), RELEASE_MANIFEST.casefold()}
+    folded = {p.casefold() for p in files}
+    if len(folded) != len(files) or reserved & folded:
         raise ValueError("Duplicate or reserved source member")
     for name in files:
         validate_name(name)
     manifest = {
-        "format": "CEI-PUBLIC-SOURCE-1",
-        "version": "1.0.0",
+        "format": "CEI-LOCAL-RELEASE-1" if installed else "CEI-PUBLIC-SOURCE-1",
+        "version": VERSION,
         "route": "V1.0_LOCAL_R1",
-        "distribution": "SOURCE_ONLY_SYNTHETIC_REPRODUCTION_NOT_UNIVERSAL_INSTALLER",
-        "v014_reference_sha256": V014,
+        "distribution": (
+            "LOCAL_WINDOWS_UPDATE_REQUIRES_ARTIFACT_BOUND_AUTHORIZATION"
+            if installed
+            else "SOURCE_ONLY_SYNTHETIC_REPRODUCTION_NOT_UNIVERSAL_INSTALLER"
+        ),
         "files": [
             {"path": p, "bytes": len(data), "sha256": digest(data)}
             for p, data in sorted(files.items())
         ],
     }
-    material = {**files, MANIFEST: (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()}
+    manifest_name = RELEASE_MANIFEST if installed else MANIFEST
+    material = {
+        **files,
+        manifest_name: (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode(),
+    }
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, data in sorted(material.items()):
@@ -126,14 +145,15 @@ def archive_bytes(files: dict[str, bytes]) -> bytes:
     return output.getvalue()
 
 
-def verify_archive(raw: bytes) -> dict[str, Any]:
+def verify_archive(raw: bytes, *, installed: bool = False) -> dict[str, Any]:
+    manifest_name = RELEASE_MANIFEST if installed else MANIFEST
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         infos = archive.infolist()
         names = [i.filename for i in infos]
         if (
             len(names) > 1000
             or len({p.casefold() for p in names}) != len(names)
-            or names.count(MANIFEST) != 1
+            or names.count(manifest_name) != 1
         ):
             raise ValueError("Missing manifest or duplicate/excessive members")
         if sum(i.file_size for i in infos) > 50_000_000 or any(
@@ -144,12 +164,14 @@ def verify_archive(raw: bytes) -> dict[str, Any]:
             validate_name(info.filename)
             if info.is_dir() or stat.S_ISLNK(info.external_attr >> 16):
                 raise ValueError("Source archive cannot contain directories or links")
-        manifest: dict[str, Any] = json.loads(archive.read(MANIFEST))
-        if manifest.get("format") != "CEI-PUBLIC-SOURCE-1" or manifest.get("version") != "1.0.0":
+        manifest: dict[str, Any] = json.loads(archive.read(manifest_name))
+        archive_format = "CEI-LOCAL-RELEASE-1" if installed else "CEI-PUBLIC-SOURCE-1"
+        versions = {VERSION} if installed else {"1.0.0", VERSION}
+        if manifest.get("format") != archive_format or manifest.get("version") not in versions:
             raise ValueError("Unknown source manifest")
         rows = manifest["files"]
         expected = {r["path"] for r in rows}
-        if len(rows) != len(expected) or expected != set(names) - {MANIFEST}:
+        if len(rows) != len(expected) or expected != set(names) - {manifest_name}:
             raise ValueError("Manifest/member mismatch")
         for row in rows:
             data = archive.read(row["path"])
@@ -191,7 +213,7 @@ def prepare(destination: Path, code: Path = CODE) -> dict[str, str]:
             stream.write(data)
     marker = {
         "route": "V1.0_LOCAL_R1",
-        "version": "1.0.0",
+        "version": VERSION,
         "root": str(destination),
         "root_identity": _native(destination, require_existing=True),
         "code_root": str(staged),
@@ -209,15 +231,19 @@ def prepare(destination: Path, code: Path = CODE) -> dict[str, str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    sub.add_parser("build").add_argument("--output", type=Path, required=True)
-    sub.add_parser("verify").add_argument("archive", type=Path)
+    build = sub.add_parser("build")
+    build.add_argument("--output", type=Path, required=True)
+    build.add_argument("--installed", action="store_true")
+    verify = sub.add_parser("verify")
+    verify.add_argument("archive", type=Path)
+    verify.add_argument("--installed", action="store_true")
     sub.add_parser("prepare").add_argument("--destination", type=Path, required=True)
     args = parser.parse_args()
     if args.action == "build":
-        first = archive_bytes(payload())
-        if archive_bytes(payload()) != first:
+        first = archive_bytes(payload(), installed=args.installed)
+        if archive_bytes(payload(), installed=args.installed) != first:
             raise RuntimeError("Source build was not deterministic")
-        manifest = verify_archive(first)
+        manifest = verify_archive(first, installed=args.installed)
         with args.output.open("xb") as stream:
             stream.write(first)
         print(
@@ -230,7 +256,7 @@ def main() -> None:
             )
         )
     elif args.action == "verify":
-        manifest = verify_archive(args.archive.read_bytes())
+        manifest = verify_archive(args.archive.read_bytes(), installed=args.installed)
         print(json.dumps({"status": "SOURCE_ARCHIVE_VERIFIED", "files": len(manifest["files"])}))
     else:
         print(json.dumps(prepare(args.destination)))

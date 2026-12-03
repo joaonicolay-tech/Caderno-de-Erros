@@ -77,14 +77,14 @@ def _as_404[ItemT](selector: Callable[[], ItemT]) -> ItemT:
 
 def _name_service_error(form: TaxonomyNameForm, error: Exception) -> None:
     if isinstance(error, TaxonomyDuplicateNameError):
-        form.add_error("name", "Já existe um item ativo com esse nome neste contexto.")
+        form.add_error("name", "Já existe um item ativo com esse nome aqui.")
     elif isinstance(error, TaxonomyConcurrencyError):
         form.add_error(
             None,
             "O item mudou em outra operação. Confira os dados atuais e envie novamente.",
         )
     elif isinstance(error, TaxonomyStateConflictError):
-        form.add_error(None, "O contexto acadêmico não está mais disponível.")
+        form.add_error(None, "A disciplina ou o assunto selecionado não está mais disponível.")
     elif isinstance(error, TaxonomyValidationError):
         form.add_error("name", str(error))
     else:
@@ -170,7 +170,7 @@ def discipline_create(request: HttpRequest) -> HttpResponse:
         try:
             create_discipline(workspace_id=workspace.id, name=form.cleaned_data["name"])
         except TaxonomyNotFoundError as error:
-            raise Http404("Workspace não encontrado.") from error
+            raise Http404("Espaço de estudo não encontrado.") from error
         except (TaxonomyValidationError, TaxonomyStateConflictError, DatabaseError) as error:
             _name_service_error(form, error)
         else:

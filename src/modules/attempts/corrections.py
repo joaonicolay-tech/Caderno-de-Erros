@@ -64,7 +64,7 @@ class AttemptCorrectionService:
             raise AttemptCorrectionConflictError(str(error)) from error
         tip = chain.tip
         if tip is None:
-            raise AttemptCorrectionConflictError("A cadeia não possui ponta VALID efetiva.")
+            raise AttemptCorrectionConflictError("Não há uma tentativa válida para corrigir.")
         from modules.reviews.models import Review, ReviewCycle, ReviewCycleState, ReviewState
 
         return AttemptCorrectionImpact(
@@ -257,7 +257,9 @@ class AttemptCorrectionService:
             raise AttemptCorrectionConflictError(str(error)) from error
         tip = chain.tip
         if tip is None or tip.id != expected_tip_id:
-            raise AttemptCorrectionConflictError("A ponta efetiva mudou; recarregue o impacto.")
+            raise AttemptCorrectionConflictError(
+                "A tentativa atual mudou. Recarregue a página para conferir a correção."
+            )
         return tip
 
     def _void_tip(self, tip: Attempt, reason: str) -> Attempt:
@@ -268,7 +270,7 @@ class AttemptCorrectionService:
             void_reason=reason,
         )
         if changed != 1:
-            raise AttemptCorrectionConflictError("A Attempt mudou durante a correção.")
+            raise AttemptCorrectionConflictError("A tentativa mudou durante a correção.")
         tip.refresh_from_db()
         return tip
 
@@ -342,7 +344,7 @@ class AttemptCorrectionService:
         except ValidationError as error:
             raise AttemptCorrectionConflictError(str(error)) from error
         if normalized is None:
-            raise AttemptCorrectionConflictError("Um código de motivo é obrigatório.")
+            raise AttemptCorrectionConflictError("Escolha o motivo da correção.")
         return normalized
 
     @staticmethod
@@ -350,7 +352,7 @@ class AttemptCorrectionService:
         if value in (None, ""):
             return None
         if value not in PerceivedEase.values:
-            raise AttemptCorrectionConflictError("Percepção de facilidade inválida.")
+            raise AttemptCorrectionConflictError("Escolha uma das opções de facilidade.")
         return value
 
     @staticmethod
@@ -366,9 +368,7 @@ class AttemptCorrectionService:
             raise
         except (IntegrityError, ValidationError) as error:
             raise AttemptCorrectionConflictError(
-                "A correção conflita com o estado atual."
+                "Não foi possível aplicar a correção aos dados atuais. Confira o histórico."
             ) from error
         except DatabaseError as error:
-            raise AttemptCorrectionConflictError(
-                "Falha de persistência durante a correção."
-            ) from error
+            raise AttemptCorrectionConflictError("Não foi possível salvar a correção.") from error

@@ -2,6 +2,7 @@
 
 import secrets
 import uuid
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -74,6 +75,36 @@ def queue(request: HttpRequest) -> HttpResponse:
         ReviewTemporalStatus.DUE: ("Devidas hoje", result.due),
         ReviewTemporalStatus.FUTURE: ("Futuras", result.future),
     }
+    pages = {
+        "overdue_page": str(result.overdue.page),
+        "due_page": str(result.due.page),
+        "future_page": str(result.future.page),
+    }
+    if requested_section in sections:
+        pages["section"] = requested_section
+    groups = []
+    for status, key, anchor in (
+        (ReviewTemporalStatus.OVERDUE, "overdue_page", "overdue"),
+        (ReviewTemporalStatus.DUE, "due_page", "due"),
+        (ReviewTemporalStatus.FUTURE, "future_page", "future"),
+    ):
+        label, section = sections[status]
+        if requested_section in sections and status != requested_section:
+            continue
+        previous = {**pages, key: str(section.page - 1)}
+        following = {**pages, key: str(section.page + 1)}
+        groups.append(
+            {
+                "label": "Hoje" if status == ReviewTemporalStatus.DUE else label,
+                "anchor": anchor,
+                "section": section,
+                "future": status == ReviewTemporalStatus.FUTURE,
+                "previous_url": f"?{urlencode(previous)}#{anchor}" if section.page > 1 else "",
+                "next_url": (
+                    f"?{urlencode(following)}#{anchor}" if section.page < section.page_count else ""
+                ),
+            }
+        )
     return render(
         request,
         "reviews/queue.html",
@@ -81,6 +112,8 @@ def queue(request: HttpRequest) -> HttpResponse:
             "workspace": workspace,
             "queue": result,
             "selected_section": sections.get(requested_section),
+            "selected_status": pages.get("section", ""),
+            "queue_groups": groups,
             "actionable_review": (result.overdue.entries or result.due.entries or (None,))[0],
             "feedback": {
                 "rescheduled": "Data da revisão atualizada.",
@@ -99,7 +132,7 @@ def reschedule(request: HttpRequest, review_id: uuid.UUID) -> HttpResponse:
     try:
         review = get_review_pending_detail(workspace_id=workspace.id, review_id=review_id)
     except Review.DoesNotExist as error:
-        raise Http404("Review pendente não encontrada neste Workspace.") from error
+        raise Http404("Revisão pendente não encontrada neste espaço de estudo.") from error
     form = ReviewRescheduleForm(
         request.POST if request.method == "POST" else None,
         initial={
@@ -152,7 +185,7 @@ def manual_inclusion(request: HttpRequest, question_id: uuid.UUID) -> HttpRespon
             workspace_id=workspace.id,
         )
     except Question.DoesNotExist as error:
-        raise Http404("Questão não encontrada neste Workspace.") from error
+        raise Http404("Questão não encontrada neste espaço de estudo.") from error
     form = ManualReviewInclusionForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -193,8 +226,8 @@ def timeline(request: HttpRequest, question_id: uuid.UUID) -> HttpResponse:
     except Exception as error:
         raise Http404("Histórico não encontrado.") from error
     feedback = {
-        "attempt-voided": "Attempt anulada. O fato permanece no histórico e as projeções atuais foram reconstruídas.",
-        "attempt-replaced": "Attempt substituída. A antiga permanece no histórico e uma nova Attempt foi criada.",
+        "attempt-voided": "Tentativa anulada. O registro permanece no histórico e os resultados atuais foram atualizados.",
+        "attempt-replaced": "Tentativa substituída. A original permanece no histórico.",
         "answer-key-corrected": "Gabarito corrigido para tentativas futuras; tentativas históricas mantêm sua revisão.",
     }.get(request.GET.get("result", ""), "")
     return render(
@@ -267,9 +300,9 @@ def complete(request: HttpRequest, review_id: uuid.UUID) -> HttpResponse:
             "reviews/complete.html",
             {
                 "error": (
-                    "Falha de persistência. Reenvie a confirmação com a mesma chave."
+                    "Não foi possível salvar. Envie novamente a mesma confirmação."
                     if status == 503
-                    else "Review indisponível, futura ou contexto inválido. Reabra a revisão."
+                    else "Esta revisão ainda não está disponível ou a resposta não pode mais ser retomada. Reabra a revisão e tente novamente."
                 ),
                 "code": error.code,
                 "review_id": review_id,
@@ -338,7 +371,7 @@ def _journey(
                 None,
                 "Selecione uma categoria; Outra exige descrição."
                 if error.code == "INVALID_DIAGNOSIS"
-                else "Falha de persistência. Reenvie com os mesmos dados.",
+                else "Não foi possível salvar. Tente confirmar de novo com os mesmos dados.",
             )
             return render(
                 request,

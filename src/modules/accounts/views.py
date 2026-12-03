@@ -41,6 +41,14 @@ def _status_message(request: HttpRequest, messages: dict[str, str]) -> str:
     return messages.get(request.GET.get("status", ""), "")
 
 
+PERFORMANCE_CHARTS = {
+    "disciplinas": "Desempenho por disciplina",
+    "assuntos": "Desempenho por assunto",
+    "categorias": "Categorias de erro",
+    "respostas": "Acertos e erros",
+}
+
+
 def home(request: HttpRequest) -> HttpResponse:
     """Apresente o dashboard V0.4 a partir da fachada analítica read-only."""
     workspace = _local_workspace()
@@ -51,6 +59,8 @@ def home(request: HttpRequest) -> HttpResponse:
     reviews = analytics.reviews()
     disciplines, subjects = analytics.performance_pair()
     error_categories = analytics.error_categories()
+    requested_chart = request.GET.get("grafico")
+    selected_chart = requested_chart if requested_chart in PERFORMANCE_CHARTS else None
     return render(
         request,
         "accounts/home.html",
@@ -62,6 +72,9 @@ def home(request: HttpRequest) -> HttpResponse:
             "subjects": subjects,
             "error_categories": error_categories,
             "observed_error_categories": tuple(row for row in error_categories.rows if row.errors),
+            "performance_charts": PERFORMANCE_CHARTS.items(),
+            "selected_chart": selected_chart or "disciplinas",
+            "explicit_chart": selected_chart is not None,
             "feedback": _status_message(
                 request,
                 {"configured": "Configuração inicial concluída com sucesso."},
@@ -85,17 +98,17 @@ def priority(request: HttpRequest) -> HttpResponse:
         return redirect("accounts:initial-setup")
     recommendation = list_subject_priorities(workspace_id=workspace.id)
     explanations = {
-        "LOW_DOMAIN": "Domínio baixo",
+        "LOW_DOMAIN": "Seu histórico indica dificuldade neste assunto.",
         "OVERDUE_REVIEWS": "Revisões atrasadas",
-        "RECURRING_ERRORS": "Erros de revisão recorrentes",
+        "RECURRING_ERRORS": "Alguns erros se repetiram nas revisões.",
         "RECENT_DECLINE": "Queda recente no desempenho",
-        "NO_CONTRIBUTING_RISK": "Nenhum fator elevou a prioridade",
+        "NO_CONTRIBUTING_RISK": "A análise não encontrou motivos para aumentar a prioridade.",
     }
     insufficiency = {
-        "MISSING_CONFIDENCE": "Confiança de domínio indisponível",
-        "LOW_CONFIDENCE": "Confiança de domínio abaixo de 40",
-        "MISSING_DOMAIN_EVIDENCE": "Domínio sem evidência",
-        "NO_ACTIVE_QUESTIONS": "Nenhuma questão ativa",
+        "MISSING_CONFIDENCE": "Ainda não foi possível estimar a confiança no resultado.",
+        "LOW_CONFIDENCE": "A confiança no resultado está abaixo de 40 de 100.",
+        "MISSING_DOMAIN_EVIDENCE": "Ainda faltam respostas para avaliar seu domínio do assunto.",
+        "NO_ACTIVE_QUESTIONS": "Este assunto ainda não tem questões ativas.",
         "MISSING_RECURRENCE_EVIDENCE": "Menos de três questões com duas revisões válidas nos últimos 90 dias",
         "MISSING_RECENT_DECLINE_BASELINE": "Menos de três questões com revisões válidas nas duas janelas de 30 dias",
     }

@@ -220,7 +220,7 @@ def test_saved_filter_rejects_closed_payload_and_scopes_owner_workspace_and_sche
     listing = client.get(reverse("questions:list"))
     html = listing.content.decode("utf-8")
     assert "Precisa de ajuste" in html
-    assert "Aplicar indisponível" in html
+    assert "Filtro indisponível para aplicação" in html
 
 
 @pytest.mark.django_db(transaction=True)
@@ -259,6 +259,9 @@ def test_category_ui_calls_personal_lifecycle_and_blocks_standard_category_mutat
     created = client.post(create_url, {"display_name": "Minha categoria"})
     category = ErrorCategory.objects.get(workspace=workspace, display_name="Minha categoria")
     assert created.status_code == 302
+    created_page = client.get(created["Location"]).content.decode("utf-8")
+    assert created_page.count("Categoria pessoal criada.") == 1
+    assert 'class="feedback feedback-success" role="status"' in created_page
     assert client.get(reverse("categories:list")).status_code == 200
 
     rename_url = reverse("categories:rename", args=[category.id])
@@ -363,7 +366,7 @@ def test_review_manual_inclusion_reschedule_stale_and_csrf() -> None:
     client = Client()
     inclusion_url = reverse("reviews:manual-inclusion", args=[question.id])
     inclusion = client.get(inclusion_url)
-    assert "nenhuma Attempt será criada ou alterada" in inclusion.content.decode("utf-8")
+    assert "Nenhuma tentativa será criada nem alterada." in inclusion.content.decode("utf-8")
     response = client.post(
         inclusion_url,
         {"reason_code": "MANUAL_REVIEW_REQUESTED", "confirm": "on"},
@@ -427,7 +430,7 @@ def test_attempt_void_and_replacement_keep_history_and_reject_stale_tip() -> Non
     assert voided_candidate.status == AttemptStatus.VOIDED
     assert Attempt.objects.filter(pk=voided_candidate.id).exists()
     void_timeline = client.get(reverse("reviews:timeline", args=[void_question.id]))
-    assert "Corrigir Attempt" not in void_timeline.content.decode("utf-8")
+    assert "Corrigir tentativa" not in void_timeline.content.decode("utf-8")
 
     replace_question = _question(workspace, suffix="replace")
     old_attempt = _attempt(replace_question)
@@ -452,7 +455,7 @@ def test_attempt_void_and_replacement_keep_history_and_reject_stale_tip() -> Non
     assert replacement.selected_alternative_id == new_alternative.id
     replacement_timeline = client.get(reverse("reviews:timeline", args=[replace_question.id]))
     timeline_html = replacement_timeline.content.decode("utf-8")
-    assert timeline_html.count("Corrigir Attempt") == 1
+    assert timeline_html.count("Corrigir tentativa") == 1
     assert reverse("attempts:correction-preview", args=[replacement.id]) in timeline_html
     assert reverse("attempts:correction-preview", args=[old_attempt.id]) not in timeline_html
 

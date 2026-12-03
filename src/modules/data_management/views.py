@@ -90,13 +90,18 @@ def portability(request: HttpRequest) -> HttpResponseBase:
             cancel_prepared_restore(request.POST.get("ticket", ""))
         except UIRecoveryError as error:
             return _page(request, error=str(error))
-        return _page(request, feedback="Restore pendente descartado; banco ativo preservado.")
+        return _page(
+            request, feedback="Restauração pendente descartada. Os dados atuais foram preservados."
+        )
     if action not in {"preview", "confirm"}:
         return _page(request, error="Ação desconhecida.")
     backup = request.FILES.get("backup")
     manifest = request.FILES.get("manifest")
     if backup is None or manifest is None:
-        return _page(request, error="Selecione o SQLite e o manifesto correspondente.")
+        return _page(
+            request,
+            error="Selecione o banco de dados do backup (.sqlite3) e seu manifesto (.json).",
+        )
     try:
         preview = preview_restore(cast(BinaryIO, backup), cast(BinaryIO, manifest))
         if action == "preview":
@@ -118,9 +123,11 @@ def portability(request: HttpRequest) -> HttpResponseBase:
                 candidate=ReconciliationResult(**signed["candidate"]),
             )
         except (signing.BadSignature, KeyError, TypeError, ValueError):
-            return _page(request, error="Preview inválido; valide o backup novamente.")
+            return _page(
+                request, error="A validação expirou ou é inválida. Valide o backup novamente."
+            )
         if preview != expected:
-            return _page(request, error="O preview mudou; valide o backup novamente.")
+            return _page(request, error="Os dados da validação mudaram. Valide o backup novamente.")
         backup.seek(0)
         manifest.seek(0)
         ticket = prepare_restore(

@@ -2,6 +2,7 @@
 
 {% block title %}{{ title }} — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-list{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação">
     <ol>
@@ -21,7 +22,7 @@
 
     {% if not parent_available %}
       <div class="notice" role="status">
-        <strong>Contexto indisponível:</strong>
+        <strong>Esta parte da organização está indisponível.</strong>
         este item ou um ancestral está arquivado. Os descendentes continuam preservados,
         mas não podem ser usados em novos vínculos.
       </div>
@@ -55,20 +56,20 @@
             </div>
             <div class="item-actions" aria-label="Ações de {{ item.name }}">
               {% if level == "subject" %}
-                <a href="{% url 'taxonomy:subsubject-list' item.id %}">Ver subassuntos</a>
-                <a href="{% url 'taxonomy:subject-edit' item.id %}">Editar</a>
-                {% if item.status == "ACTIVE" %}<a href="{% url 'taxonomy:subject-archive' item.id %}">Arquivar</a>{% endif %}
+                <a class="action-link" href="{% url 'taxonomy:subsubject-list' item.id %}">Ver subassuntos</a>
+                <a class="action-link action-link-secondary" href="{% url 'taxonomy:subject-edit' item.id %}">Editar</a>
+                {% if item.status == "ACTIVE" %}<a class="action-link action-link-danger" href="{% url 'taxonomy:subject-archive' item.id %}">Arquivar</a>{% endif %}
               {% else %}
-                <a href="{% url 'taxonomy:subsubject-edit' item.id %}">Editar</a>
-                {% if item.status == "ACTIVE" %}<a href="{% url 'taxonomy:subsubject-archive' item.id %}">Arquivar</a>{% endif %}
+                <a class="action-link action-link-secondary" href="{% url 'taxonomy:subsubject-edit' item.id %}">Editar</a>
+                {% if item.status == "ACTIVE" %}<a class="action-link action-link-danger" href="{% url 'taxonomy:subsubject-archive' item.id %}">Arquivar</a>{% endif %}
               {% endif %}
             </div>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="empty-state" role="status">Nenhum {{ item_singular }} {% if show_archived %}arquivado{% else %}ativo{% endif %} neste contexto.</p>
+      <p class="empty-state" role="status">Nenhum {{ item_singular }} {% if show_archived %}arquivado{% else %}ativo{% endif %} aqui.</p>
     {% endif %}
-    <p><a href="{{ return_url }}">← Voltar</a></p>
+    <p><a class="action-link" href="{{ return_url }}">← Voltar</a></p>
   </section>
 {% endblock %}

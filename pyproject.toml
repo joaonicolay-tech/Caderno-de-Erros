@@ -1,6 +1,6 @@
 [project]
 name = "caderno-de-erros-inteligente"
-version = "1.0.0"
+version = "1.1.0"
 description = "FundaÃ§Ã£o local do Caderno de Erros Inteligente"
 readme = "README.md"
 requires-python = "==3.13.15"

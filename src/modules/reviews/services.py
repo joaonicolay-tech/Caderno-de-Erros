@@ -22,7 +22,7 @@ from modules.attempts.models import (
     PerceivedEase,
 )
 from modules.attempts.persistence import run_sqlite_critical_write
-from modules.attempts.services import AttemptService
+from modules.attempts.services import AttemptService, evaluation_feedback
 from modules.errors.models import (
     ErrorCategory,
     ErrorCategoryCode,
@@ -101,13 +101,13 @@ class ReviewScheduleService:
                         or review.lock_version != expected_lock_version
                     ):
                         raise ReviewManagementConflictError(
-                            "Review pendente ativa não disponível neste Workspace."
+                            "Esta revisão pendente não está disponível para reagendamento."
                         )
                     today = self.calendar.today(TimeZoneId(review.workspace.timezone_name)).value
                     if new_due_date < today:
-                        raise ValidationError("A nova data deve ser hoje ou futura.")
+                        raise ValidationError("Escolha a data de hoje ou uma data futura.")
                     if new_due_date == review.current_due_date:
-                        raise ValidationError("A nova data deve alterar a agenda operacional.")
+                        raise ValidationError("Escolha uma data diferente da que já está marcada.")
                     previous_due_date = review.current_due_date
                     changed = Review.objects.filter(
                         pk=review.id,
@@ -120,7 +120,7 @@ class ReviewScheduleService:
                         updated_at=self.clock.now().value,
                     )
                     if changed != 1:
-                        raise ReviewManagementConflictError("A Review mudou; recarregue.")
+                        raise ReviewManagementConflictError("A revisão mudou. Recarregue a página.")
                     ReviewScheduleChange.objects.create(
                         workspace_id=self.workspace_id,
                         review=review,
@@ -179,7 +179,7 @@ class ManualReviewInclusionService:
                         )
                         if question is None:
                             raise ReviewManagementConflictError(
-                                "Question ativa não disponível neste Workspace."
+                                "Esta questão ativa não está disponível neste espaço de estudo."
                             )
                         initial = (
                             Attempt.objects.filter(
@@ -201,7 +201,7 @@ class ManualReviewInclusionService:
                             ).exists()
                         ):
                             raise ReviewManagementConflictError(
-                                "Inclusão manual exige INITIAL correta válida e nenhum ciclo ativo."
+                                "Para iniciar um novo ciclo, a questão precisa ter uma resposta inicial correta e válida e estar sem um ciclo ativo."
                             )
                         workspace = Workspace.objects.get(pk=self.workspace_id)
                         due = Calendar.add_days(
@@ -238,7 +238,9 @@ class ManualReviewInclusionService:
                         )
                         return cycle
             except IntegrityError as error:
-                raise ReviewManagementConflictError("A Question já possui ciclo ativo.") from error
+                raise ReviewManagementConflictError(
+                    "Esta questão já tem um ciclo de revisão ativo."
+                ) from error
 
         return run_sqlite_critical_write(write)
 
@@ -420,15 +422,9 @@ class CompleteReviewService:
     def feedback(self, token: str) -> dict[str, Any]:
         context = self._review_context(token)
         revision = QuestionRevision.objects.filter(pk=context.revision_id).first()
-        if revision is None or revision.correct_alternative is None:
+        if revision is None:
             raise InitialAttemptError("INVALID_CONTEXT")
-        return {
-            "is_correct": context.is_correct,
-            "correction": revision.correct_alternative.text,
-            "explanation": revision.explanation,
-            "trap_note": revision.trap_note,
-            "notes": revision.notes,
-        }
+        return evaluation_feedback(context, revision)
 
     def cancel(self, token: str) -> None:
         self._review_context(token)

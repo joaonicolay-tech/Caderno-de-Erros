@@ -1,0 +1,7 @@
+{% if group.section.page_count > 1 %}
+<nav class="pagination queue-pagination" aria-label="Paginação de {{ group.label }}, {{ position }}">
+  {% if group.previous_url %}<a class="button-link button-secondary" href="{{ group.previous_url }}" aria-label="Página anterior de {{ group.label }}">Página anterior</a>{% endif %}
+  <span>Página {{ group.section.page }} de {{ group.section.page_count }} · {{ group.section.total }} revisões</span>
+  {% if group.next_url %}<a class="button-link button-secondary" href="{{ group.next_url }}" aria-label="Próxima página de {{ group.label }}">Próxima página</a>{% endif %}
+</nav>
+{% endif %}

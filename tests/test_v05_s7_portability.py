@@ -57,7 +57,7 @@ def _independent_reader(data: bytes) -> dict[str, object]:
         manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
         assert manifest["format"] == "CEI-EXPORT"
         assert manifest["format_version"] == "1.0"
-        assert manifest["application_version"] == "V1.0"
+        assert manifest["application_version"] == "V1.1.0"
         for entry in manifest["files"]:
             payload = archive.read(entry["name"])
             assert len(payload) == entry["size_bytes"]

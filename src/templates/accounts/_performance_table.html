@@ -12,4 +12,4 @@
 {% else %}
   <p class="empty-state">Ainda não há {{ label|lower }} cadastrados para apresentar desempenho.</p>
 {% endif %}
-{% if breakdown.unlinked_attempts %}<p class="field-help">{{ breakdown.unlinked_attempts }} tentativa(s) válida(s) sem vínculo neste nível não aparecem na tabela.</p>{% endif %}
+{% if breakdown.unlinked_attempts %}<p class="field-help">Fora da tabela: {{ breakdown.unlinked_attempts }} {% if breakdown.unlinked_attempts == 1 %}tentativa válida{% else %}tentativas válidas{% endif %} sem vínculo com {{ label|lower }}.</p>{% endif %}

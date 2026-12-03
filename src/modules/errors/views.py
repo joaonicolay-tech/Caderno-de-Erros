@@ -47,7 +47,7 @@ def _personal_category_or_404(
         categories = categories.filter(state=ErrorCategoryState.ACTIVE)
     category = categories.first()
     if category is None or category.state == ErrorCategoryState.MERGED:
-        raise Http404("Categoria pessoal não disponível neste Workspace.")
+        raise Http404("Esta categoria pessoal não está disponível neste espaço de estudo.")
     return category
 
 

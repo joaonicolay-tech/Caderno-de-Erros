@@ -98,7 +98,7 @@ def test_insufficient_subject_and_foreign_workspace_stay_out_of_ranking(
     monkeypatch.setattr("modules.accounts.views._local_workspace", lambda: workspace)
     response = Client().get("/prioridades/")
     assert response.status_code == 200
-    assert "Coletar mais evidências" in response.content.decode()
+    assert "Assuntos que ainda precisam de mais histórico" in response.content.decode()
     assert "fila" in response.content.decode()
 
 
@@ -108,8 +108,8 @@ def test_priority_empty_state_is_readable(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr("modules.accounts.views._local_workspace", lambda: workspace)
     response = Client().get("/prioridades/")
     assert response.status_code == 200
-    assert "Ainda não há assuntos com evidência suficiente" in response.content.decode()
-    assert "Coletar mais evidências" in response.content.decode()
+    assert "Ainda não há histórico suficiente para sugerir um assunto." in response.content.decode()
+    assert "Assuntos que ainda precisam de mais histórico" in response.content.decode()
 
 
 @pytest.mark.django_db(transaction=True)

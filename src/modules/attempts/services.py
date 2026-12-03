@@ -21,6 +21,31 @@ from .models import Attempt, AttemptStatus, AttemptType, OperationKind, Operatio
 from .persistence import run_sqlite_critical_write
 
 
+def evaluation_feedback(context: AnswerContext, revision: QuestionRevision) -> dict[str, Any]:
+    """Project the evaluated revision after the caller validates the context."""
+    correct = revision.correct_alternative
+    if correct is None:
+        raise InitialAttemptError("INVALID_CONTEXT")
+    return {
+        "is_correct": context.is_correct,
+        "correction": correct.text,
+        "explanation": revision.explanation,
+        "trap_note": revision.trap_note,
+        "notes": revision.notes,
+        "stem": revision.stem,
+        "evaluated_options": [
+            {
+                "text": text,
+                "selected": alternative_id == context.alternative_id,
+                "correct": alternative_id == correct.pk,
+            }
+            for alternative_id, text in revision.alternatives.order_by("position").values_list(
+                "id", "text"
+            )
+        ],
+    }
+
+
 class AttemptService:
     """Único comando inicial, com identidade local fornecida pelo adaptador servidor."""
 
@@ -148,13 +173,7 @@ class AttemptService:
         revision = QuestionRevision.objects.get(pk=context.revision_id)
         if revision.correct_alternative is None:
             raise InitialAttemptError()
-        return {
-            "is_correct": context.is_correct,
-            "correction": revision.correct_alternative.text,
-            "explanation": revision.explanation,
-            "trap_note": revision.trap_note,
-            "notes": revision.notes,
-        }
+        return evaluation_feedback(context, revision)
 
     def cancel(self, token: str) -> None:
         self.context(token)

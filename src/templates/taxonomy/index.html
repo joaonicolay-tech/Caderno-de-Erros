@@ -2,6 +2,7 @@
 
 {% block title %}Taxonomia — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-list{% endblock %}
 {% block content %}
   <section aria-labelledby="page-title">
     <p class="eyebrow">Organização acadêmica</p>
@@ -30,10 +31,10 @@
               <p class="status-badge status-{{ item.status|lower }}">Estado: {{ item.get_status_display }}</p>
             </div>
             <div class="item-actions" aria-label="Ações de {{ item.name }}">
-              <a href="{% url 'taxonomy:subject-list' item.id %}">Ver assuntos</a>
-              <a href="{% url 'taxonomy:discipline-edit' item.id %}">Editar</a>
+              <a class="action-link" href="{% url 'taxonomy:subject-list' item.id %}">Ver assuntos</a>
+              <a class="action-link action-link-secondary" href="{% url 'taxonomy:discipline-edit' item.id %}">Editar</a>
               {% if item.status == "ACTIVE" %}
-                <a href="{% url 'taxonomy:discipline-archive' item.id %}">Arquivar</a>
+                <a class="action-link action-link-danger" href="{% url 'taxonomy:discipline-archive' item.id %}">Arquivar</a>
               {% endif %}
             </div>
           </li>

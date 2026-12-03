@@ -66,8 +66,8 @@ def test_first_access_is_semantic_labeled_and_does_not_assume_timezone() -> None
     parsed = parsed_html(response.content)
 
     assert response.status_code == 200
-    assert '<html lang="pt-BR">' in html
-    assert "Configure seu espaço local" in html
+    assert '<html lang="pt-BR" data-theme="dark">' in html
+    assert "Configure seu espaço de estudo" in html
     assert "America/Sao_Paulo" in html
     assert f"Versão {PRODUCT_VERSION}" in html
     assert '<option value="" selected>Selecione um fuso horário</option>' in html

@@ -1,0 +1,107 @@
+{% load static %}
+<section class="dashboard-section performance-analysis" id="analise-de-desempenho" aria-labelledby="analysis-title" data-performance-analysis{% if explicit_chart %} data-explicit-chart{% endif %}>
+  <div class="section-heading analysis-header">
+    <h2 id="analysis-title">Análise de desempenho</h2>
+    <form method="get" action="{% url 'accounts:home' %}#analise-de-desempenho" class="chart-selector">
+      <label for="performance-chart">Gráfico</label>
+      <select id="performance-chart" name="grafico" aria-controls="chart-display">
+        {% for key, label in performance_charts %}
+          <option value="{{ key }}"{% if key == selected_chart %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="button-secondary">Exibir</button>
+    </form>
+  </div>
+  <p class="visually-hidden" role="status" data-chart-status></p>
+  <div id="chart-display">
+    {% include "accounts/_accuracy_chart.html" with chart="disciplinas" title="Desempenho por disciplina" performance=disciplines label="Disciplina" %}
+    {% include "accounts/_accuracy_chart.html" with chart="assuntos" title="Desempenho por assunto" performance=subjects label="Assunto" %}
+
+    <section data-performance-panel="categorias" aria-labelledby="chart-categories-title"{% if selected_chart != "categorias" %} hidden{% endif %}>
+      <h3 id="chart-categories-title">Categorias de erro</h3>
+      {% if error_categories.classified_errors %}
+        <p class="field-help">Cada barra mostra a participação da categoria nos <strong>{{ error_categories.classified_errors }} erros classificados</strong>.</p>
+        <div class="chart-scroll" role="region" aria-label="Distribuição dos erros" tabindex="0">
+          <ul class="chart-bars">
+            {% for row in observed_error_categories %}
+              <li>
+                <div class="chart-bar-label">
+                  <strong>{{ row.display_name }}</strong>
+                  <span><strong>{{ row.share_of_classified.percent|floatformat:1 }}%</strong> · {{ row.share_of_classified.numerator }} de {{ row.share_of_classified.denominator }}</span>
+                </div>
+                <meter class="chart-bar chart-bar-error" min="0" max="{{ row.share_of_classified.denominator }}" value="{{ row.share_of_classified.numerator }}" aria-hidden="true"></meter>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <p class="empty-state">Ainda não há erros classificados para comparar.</p>
+      {% endif %}
+      {% if error_categories.unclassified_errors %}
+        <p class="field-help">Erros válidos sem classificação, fora do gráfico: {{ error_categories.unclassified_errors }}.</p>
+      {% endif %}
+      <details class="chart-details">
+        <summary>Dados detalhados<span class="visually-hidden"> · Categorias de erro</span></summary>
+        <p class="field-help">A contagem usa a categoria atual de cada erro em uma tentativa válida. A participação de cada categoria é calculada sobre o total de erros classificados.</p>
+        {% if error_categories.eligible_errors %}
+          {% if observed_error_categories %}
+            <div class="table-wrap">
+              <table aria-labelledby="chart-categories-title">
+                <thead><tr><th scope="col">Categoria</th><th scope="col">Erros</th><th scope="col">Participação</th></tr></thead>
+                <tbody>
+                  {% for row in observed_error_categories %}
+                    <tr><th scope="row">{{ row.display_name }}</th><td>{{ row.errors }}</td><td>{{ row.share_of_classified.percent|floatformat:1 }}% · {{ row.share_of_classified.numerator }} de {{ row.share_of_classified.denominator }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+          <dl class="chart-legend">
+            <div><dt>Erros classificados</dt><dd>{{ error_categories.classified_errors }}</dd></div>
+            <div><dt>Erros válidos sem classificação</dt><dd>{{ error_categories.unclassified_errors }}</dd></div>
+            <div><dt>Total de erros válidos</dt><dd>{{ error_categories.eligible_errors }}</dd></div>
+          </dl>
+        {% else %}
+          <p class="empty-state">Ainda não há erros válidos para classificar.</p>
+        {% endif %}
+      </details>
+    </section>
+
+    <section data-performance-panel="respostas" aria-labelledby="chart-answers-title"{% if selected_chart != "respostas" %} hidden{% endif %}>
+      <h3 id="chart-answers-title">Acertos e erros</h3>
+      {% if activity.accuracy.percent is None %}
+        <p class="empty-state">Responda e confirme uma questão ou revisão para ver seus resultados aqui.</p>
+      {% else %}
+        <div class="chart-results">
+          <div class="chart-ring" aria-hidden="true">
+            <svg viewBox="0 0 128 128" focusable="false">
+              <circle class="ring-errors" cx="64" cy="64" r="52" pathLength="100" />
+              {% if activity.accuracy.numerator %}
+                <circle class="ring-correct" cx="64" cy="64" r="52" pathLength="100" stroke-dasharray="{{ activity.accuracy.percent|floatformat:'6u' }} 100" transform="rotate(-90 64 64)" />
+              {% endif %}
+            </svg>
+            <span><strong>{{ activity.accuracy.percent|floatformat:1 }}%</strong><small>de acerto</small></span>
+          </div>
+          <div>
+            <dl class="chart-legend">
+              <div><dt class="metric-success"><span aria-hidden="true">✓</span> Acertos</dt><dd>{{ activity.correct_answers }}</dd></div>
+              <div><dt class="metric-error"><span aria-hidden="true">×</span> Erros</dt><dd>{{ activity.incorrect_answers }}</dd></div>
+              <div><dt>Total de tentativas válidas</dt><dd>{{ activity.accuracy.denominator }}</dd></div>
+            </dl>
+            <p class="visually-hidden">Taxa de acerto de {{ activity.accuracy.percent|floatformat:1 }}%.</p>
+          </div>
+        </div>
+      {% endif %}
+      <details class="chart-details">
+        <summary>Dados detalhados<span class="visually-hidden"> · Acertos e erros</span></summary>
+        <p class="field-help">A taxa mostra a porcentagem de acertos entre todas as tentativas válidas, incluindo respostas iniciais e revisões.</p>
+        <dl class="chart-legend">
+          <div><dt>Respostas iniciais</dt><dd>{{ activity.initial_attempts }}</dd></div>
+          <div><dt>Respostas de revisão</dt><dd>{{ activity.review_attempts }}</dd></div>
+          <div><dt>Taxa de acerto</dt><dd>{% if activity.accuracy.percent is None %}Sem dados{% else %}{{ activity.accuracy.percent|floatformat:1 }}% · {{ activity.accuracy.numerator }} de {{ activity.accuracy.denominator }}{% endif %}</dd></div>
+        </dl>
+      </details>
+    </section>
+  </div>
+</section>
+<script src="{% static 'js/performance-charts.js' %}" defer></script>

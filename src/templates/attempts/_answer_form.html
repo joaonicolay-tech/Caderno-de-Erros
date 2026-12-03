@@ -1,0 +1,8 @@
+{% load static %}
+<div class="study-question"><h2 class="eyebrow">Enunciado</h2><p class="preserve-lines">{{ stem }}</p></div>
+<form method="post" class="study-answer-form" data-eliminate-alternatives>
+  {% csrf_token %}
+  {{ answer.as_p }}
+  <button name="action" value="answer">Avaliar resposta</button>
+</form>
+<script src="{% static 'js/answer-options.js' %}" defer></script>

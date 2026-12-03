@@ -1,0 +1,78 @@
+# Inicializador Windows da Mesa de Estudos
+
+## Experimentar a prévia
+
+Na Área de Trabalho, abra **CEI - Mesa de Estudos (previa sintetica)**.
+O painel abre no Chrome em `http://127.0.0.1:8765/` quando o servidor da prévia
+está pronto. O modo aplicativo abre uma janela dedicada sem a barra de abas
+ou endereços. Use somente conteúdo fictício.
+
+- **Abrir CEI** traz a janela dedicada de volta ou abre outra se ela foi fechada. Fechar essa janela mantém o servidor ativo.
+- Minimize a janela normalmente. A barra de tarefas ou uma nova abertura do atalho recupera o inicializador.
+- **Encerrar aplicativo** e o X pedem confirmação. Após **Sim**, o inicializador aguarda o servidor parar, fecha a janela dedicada do CEI e se fecha. A Área de Trabalho permite iniciar novamente.
+- Se a porta estiver ocupada, feche a outra prévia somente se a reconhecer. O botão **Iniciar CEI** permite tentar novamente depois de corrigir o problema.
+
+O atalho usa `.venv/Scripts/pythonw.exe` com `-I -B` e o caminho absoluto de
+`scripts/mesa.pyw`. Para recriá-lo na cópia de demonstração, execute
+`scripts/criar-atalho-previa.ps1` a partir do candidate já preparado. Um atalho
+com o mesmo nome e outro destino é preservado. A cópia depende das pastas da
+prévia, inclusive da venv e dos recursos em `scripts/marca`.
+
+## Operação e diagnóstico
+
+A interface usa Tk 8.6 do Python 3.13.15 qualificado. O worker usa o mesmo
+Django, banco e validação nativa da instância sintética. O servidor escuta
+exclusivamente no loopback. Um evento Win32 por instalação e sessão de Windows
+permite chamar a janela existente. O vínculo exclusivo da porta protege também
+contra uma segunda execução fora dessa sessão.
+
+A janela recebe a identidade do worker por um pipe privado. Antes de abrir o
+Chrome, confere PID, instante de criação, raiz do código, origem sintética,
+dono da porta e a resposta HTTP do painel. O perfil do Chrome fica em
+`validation/chrome-mesa`. O inicializador retém o processo que criou e
+identifica a janela por seu identificador nativo e PID. Depois da parada
+confirmada do servidor, solicita ao Windows o fechamento daquela janela
+([WM_CLOSE](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-close)).
+Se a identidade da janela ou seu fechamento não puderem ser confirmados,
+o inicializador informa que o servidor parou e permite o fechamento manual.
+Uma janela da prévia aberta por uma versão anterior pode precisar ser fechada
+manualmente antes de usar o novo atalho.
+
+O registro `validation/inicializador.log` contém data, hora e código de estado.
+Por exemplo, `occupied` indica porta ocupada, `unready` indica falha de prontidão,
+`browser_error` indica falha ao abrir o Chrome e `lost` indica saída inesperada.
+Falhas de admissão são apresentadas antes de abrir o registro. O log do
+inicializador não inclui argumentos, conteúdo HTTP, caminhos pessoais ou segredos.
+
+A parada solicita `stop` pelo pipe do próprio worker e aguarda sua saída.
+A perda do supervisor fecha o pipe e também provoca a parada cooperativa.
+Uma operação demorada pode prolongar o encerramento. As operações offline de
+recuperação continuam disponíveis pelo fluxo da V1.0 depois de parar o servidor.
+Os scripts provisórios anteriores continuam aplicáveis às sessões que eles próprios iniciaram.
+
+## Integração pessoal futura
+
+Os parâmetros reservados estão em `desktop-pessoal.example.toml`. O modelo
+está inativo e não é carregado pela prévia. A rota pessoal usa
+`127.0.0.1:8000`, o ambiente da instalação admitida e o perfil
+`production_local`, com autorização vinculada ao ZIP, manifesto e raiz.
+O [plano de integração](Integracao_V1.1.0.md) descreve a atualização e o retorno.
+
+Depois da avaliação prática, qualificar o pacote exato em uma instalação
+de ensaio com o layout instalado e suas proteções. Incluir janela, supervisor,
+worker e recursos no manifesto. Vincular a autorização ao pacote correto conforme
+`local_activation`. Manter a origem e os diretórios de diagnóstico do modo
+pessoal separados dos sintéticos. Validar parada, reinício e recuperação antes
+de oferecer um atalho pessoal separado.
+
+## Verificação focal
+
+Na cópia sintética, com a porta 8765 livre, executar:
+
+```powershell
+.\.venv\Scripts\python.exe -I -B tests\desktop_preview.py
+```
+
+Esse teste abre uma janela Tk temporária e verifica o ciclo completo com
+workers reais. A abertura do Chrome também foi conferida diretamente pelo atalho.
+

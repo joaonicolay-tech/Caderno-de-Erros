@@ -1,0 +1,14 @@
+# Parâmetros de integração futura. Este modelo não é lido pelo inicializador da prévia.
+[desktop]
+enabled = false
+host = "127.0.0.1"
+port = 8000
+settings = "config.settings.production_local"
+browser = "chrome"
+
+[activation]
+route = "V1.0_LOCAL_R1"
+activation_purpose = "REAL_USE"
+user_enabled = true
+# Raiz, caminhos do banco e do segredo vêm exclusivamente da instalação admitida.
+# A decisão privada, ACLs, manifesto e hashes continuam a cargo de local_activation.

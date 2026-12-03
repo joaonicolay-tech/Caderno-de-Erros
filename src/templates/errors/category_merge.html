@@ -2,18 +2,19 @@
 
 {% block title %}Consolidar categoria — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação">
     <ol>{% for label, url in breadcrumbs %}{% if url %}<li><a href="{{ url }}">{{ label }}</a></li>{% else %}<li aria-current="page">{{ label }}</li>{% endif %}{% endfor %}</ol>
   </nav>
   <h1>Consolidar categoria pessoal</h1>
   <section class="panel" aria-labelledby="merge-effect-title">
-    <h2 id="merge-effect-title">Efeito da consolidação</h2>
-    <dl class="summary-list"><div><dt>Origem</dt><dd>{{ category.display_name }}</dd></div><div><dt>Alvo</dt><dd>{% if target %}{{ target.display_name }}{% else %}Selecione uma categoria pessoal ativa{% endif %}</dd></div></dl>
-    <p>A origem será marcada como consolidada e a projeção atual passará ao alvo. Revisões e classificações históricas continuam preservando a origem física. Consolidar não exclui nenhuma categoria.</p>
-    <p>Somente categorias pessoais ativas do mesmo Workspace podem participar.</p>
+    <h2 id="merge-effect-title">O que muda ao reunir as categorias</h2>
+    <dl class="summary-list"><div><dt>Categoria a reunir</dt><dd>{{ category.display_name }}</dd></div><div><dt>Categoria que ficará em uso</dt><dd>{% if target %}{{ target.display_name }}{% else %}Selecione uma categoria pessoal ativa{% endif %}</dd></div></dl>
+    <p>A primeira categoria será marcada como consolidada. A categoria escolhida passa a representar esses erros nas consultas atuais. As duas categorias são preservadas, e o histórico de revisões e classificações mantém a categoria original.</p>
+    <p>Somente categorias pessoais ativas do mesmo espaço de estudo podem participar.</p>
   </section>
-  {% if stale_conflict %}<p class="feedback feedback-error" role="alert">A origem ou o alvo mudou. Nenhuma consolidação foi aplicada; recarregue para revisar as opções.</p>{% endif %}
+  {% if stale_conflict %}<p class="feedback feedback-error" role="alert">Uma das categorias mudou antes da confirmação. Recarregue a página e confira as opções para tentar de novo.</p>{% endif %}
   <form method="post">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="feedback feedback-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}

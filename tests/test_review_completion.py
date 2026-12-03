@@ -397,6 +397,10 @@ def test_ct093_ct101_review_http_hides_answer_and_validates_context() -> None:
     feedback_html = page.content.decode()
     assert "explanation-title" in feedback_html and "trap-note-title" in feedback_html
     assert "notes-title" not in feedback_html
+    assert 'class="study-question evaluated-question" open' in feedback_html
+    assert "Sua resposta (correta)" in feedback_html and "Gabarito" in feedback_html
+    assert 'name="perceived_ease"' in feedback_html
+    assert not Attempt.objects.filter(review=review).exists()
     confirmation = page.context["confirmation"]
     submit = {
         "action": "confirm",
@@ -414,3 +418,47 @@ def test_ct093_ct101_review_http_hides_answer_and_validates_context() -> None:
     assert str(completed.context["receipt"]) not in completed_html
     assert "Recibo:" not in completed_html
     assert Attempt.objects.filter(review=review, attempt_type=AttemptType.REVIEW).count() == 1
+
+
+@pytest.mark.django_db
+def test_incorrect_review_remains_visible_through_invalid_diagnosis_and_can_be_cancelled() -> None:
+    _, review, workspace, _ = _seed_pending_review()
+    client = Client()
+    url = reverse("reviews:complete", args=[review.id])
+    answer = client.get(url).context["answer"]
+    evaluation = client.post(
+        url,
+        {
+            "action": "answer",
+            "revision_id": answer.initial["revision_id"],
+            "lock_version": answer.initial["lock_version"],
+            "review_lock_version": answer.initial["review_lock_version"],
+            "alternative_id": answer.fields["alternative_id"].choices[0][0],
+        },
+        follow=True,
+    )
+    assert evaluation.status_code == 200
+    confirmation = evaluation.context["confirmation"].initial
+    retried = client.post(
+        url,
+        {
+            "action": "confirm",
+            **confirmation,
+            "category_id": workspace.error_categories.get(code=ErrorCategoryCode.OTHER).id,
+            "perceived_ease": "EASY",
+        },
+    )
+    assert retried.status_code == 400
+    html = retried.content.decode()
+    assert "Questão sintética de revisão" in html and "explicação reservada" in html
+    assert 'class="evaluated-option feedback-error"' in html
+    assert 'class="evaluated-option feedback-success"' in html
+    assert "Sua resposta (incorreta)" in html and "Gabarito" in html
+    assert 'name="perceived_ease"' in html and 'name="other_description"' in html
+    cancelled = client.post(url, {"action": "cancel", "token": confirmation["token"]}, follow=True)
+    assert cancelled.status_code == 200 and b"evaluated-option" not in cancelled.content
+    assert b"data-eliminate-alternatives" in cancelled.content
+    assert client.post(url, {"action": "confirm", **confirmation}).status_code == 409
+    assert not Attempt.objects.filter(review=review).exists()
+    review.refresh_from_db()
+    assert review.state == ReviewState.PENDING

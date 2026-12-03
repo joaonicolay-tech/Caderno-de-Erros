@@ -19,7 +19,7 @@ class TimezoneFormMixin(forms.Form):
     timezone_name = forms.ChoiceField(
         label="Fuso horário",
         choices=TIMEZONE_CHOICES,
-        help_text="Escolha um identificador IANA, por exemplo America/Sao_Paulo.",
+        help_text="Escolha seu fuso horário. Por exemplo, use America/Sao_Paulo para o horário de Brasília.",
         error_messages={
             "required": "Escolha um fuso horário.",
             "invalid_choice": "Escolha um identificador de fuso IANA válido.",

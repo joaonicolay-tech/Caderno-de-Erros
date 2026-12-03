@@ -5,8 +5,8 @@
 {% block content %}
   <section class="narrow" aria-labelledby="page-title">
     <p class="eyebrow">Primeiro acesso</p>
-    <h1 id="page-title">Configure seu espaço local</h1>
-    <p>Escolha explicitamente o fuso usado para determinar “hoje”. O sistema não usa silenciosamente o fuso do computador.</p>
+    <h1 id="page-title">Configure seu espaço de estudo</h1>
+    <p>Escolha o fuso horário que define o que conta como “hoje” para suas revisões. O CEI usa o fuso que você selecionar aqui.</p>
 
     {% if form.non_field_errors %}
       <div class="feedback feedback-error" role="alert" tabindex="-1" autofocus>
@@ -25,7 +25,7 @@
           {{ form.timezone_name.errors }}
         </div>
       </div>
-      <button type="submit">Criar espaço local</button>
+      <button type="submit">Criar espaço de estudo</button>
     </form>
   </section>
 {% endblock %}

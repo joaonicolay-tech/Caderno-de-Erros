@@ -6,57 +6,40 @@
   <section aria-labelledby="page-title">
     <p class="eyebrow">Painel de estudo</p>
     <h1 id="page-title">Visão do seu estudo</h1>
-    <p>Os dados abaixo usam todo o histórico de tentativas válidas deste espaço.</p>
+    <p>Acompanhe suas revisões e os resultados das tentativas válidas de todo o seu histórico.</p>
+  </section>
+
+  <section class="dashboard-section review-focus" aria-labelledby="reviews-title">
+    <div class="section-heading"><div><p class="eyebrow">Seu próximo passo</p><h2 id="reviews-title">Revisões</h2></div>
+      <a class="button-link" href="{% url 'reviews:queue' %}">{% if reviews.overdue or reviews.due %}Abrir revisões pendentes{% else %}Consultar fila de revisões{% endif %}</a>
+    </div>
+    <p class="field-help">A data de referência é {{ reviews.reference_date|date:"d/m/Y" }}, no fuso do espaço.</p>
+    <dl class="metric-grid">
+      <div class="metric-card"><dt>Concluídas hoje</dt><dd>{{ reviews.completed_today }}</dd><small>Revisões válidas que você concluiu hoje.</small></div>
+      <div class="metric-card"><dt>Atrasadas</dt><dd><a class="review-metric review-tone-overdue" href="{% url 'reviews:queue' %}?section=OVERDUE" aria-label="{{ reviews.overdue }} revisões atrasadas">{{ reviews.overdue }}</a></dd><small>Revisões pendentes com vencimento anterior a hoje.</small></div>
+      <div class="metric-card"><dt>Devidas hoje</dt><dd><a class="review-metric review-tone-due" href="{% url 'reviews:queue' %}?section=DUE" aria-label="{{ reviews.due }} revisões devidas hoje">{{ reviews.due }}</a></dd><small>Revisões pendentes com vencimento hoje.</small></div>
+      <div class="metric-card"><dt>Futuras</dt><dd><a class="review-metric review-tone-future" href="{% url 'reviews:queue' %}?section=FUTURE" aria-label="{{ reviews.future }} revisões futuras">{{ reviews.future }}</a></dd><small>Revisões pendentes com vencimento posterior a hoje.</small></div>
+    </dl>
+    {% if not reviews.overdue and not reviews.due %}<p class="notice" role="status">Não há revisões pendentes para responder agora. As futuras continuam na fila.</p>{% endif %}
+    <div class="study-shortcuts"><span><a class="action-link" href="{% url 'accounts:priority' %}">O que estudar agora?</a> Sugestões por assunto.</span></div>
   </section>
 
   <section class="dashboard-section" aria-labelledby="activity-title">
-    <p><a href="{% url 'accounts:priority' %}">O que estudar agora?</a> — recomendação opcional por assunto.</p>
     <h2 id="activity-title">Atividade</h2>
-    <p class="field-help">Cadastradas são questões existentes; realizadas são questões com ao menos uma tentativa inicial válida.</p>
+    <p class="field-help">Uma questão conta como respondida quando tem pelo menos uma resposta inicial válida.</p>
     <dl class="metric-grid">
       <div class="metric-card"><dt>Questões cadastradas</dt><dd>{{ activity.registered_questions }}</dd></div>
-      <div class="metric-card"><dt>Questões realizadas</dt><dd>{{ activity.performed_questions }}</dd></div>
-      <div class="metric-card"><dt>Tentativas</dt><dd>{{ activity.attempts }}</dd><small>{{ activity.initial_attempts }} inicial(is) e {{ activity.review_attempts }} de revisão</small></div>
-      <div class="metric-card"><dt>Acertos</dt><dd>{{ activity.correct_answers }}</dd></div>
-      <div class="metric-card"><dt>Erros</dt><dd>{{ activity.incorrect_answers }}</dd></div>
-      <div class="metric-card"><dt>Taxa de acerto</dt><dd>{% if activity.accuracy.percent is None %}<span class="metric-empty">Sem dados</span>{% else %}{{ activity.accuracy.percent|floatformat:1 }}%{% endif %}</dd><small>{% if activity.accuracy.percent is None %}Ainda sem tentativas válidas.{% else %}{{ activity.accuracy.numerator }} acerto(s) em {{ activity.accuracy.denominator }} tentativa(s) válida(s).{% endif %}</small></div>
+      <div class="metric-card"><dt>Questões respondidas</dt><dd>{{ activity.performed_questions }}</dd></div>
+      <div class="metric-card"><dt>Tentativas</dt><dd>{{ activity.attempts }}</dd><small>Respostas iniciais: {{ activity.initial_attempts }} · Revisões: {{ activity.review_attempts }}</small></div>
+      <div class="metric-card"><dt class="metric-success">Acertos</dt><dd>{{ activity.correct_answers }}</dd></div>
+      <div class="metric-card"><dt class="metric-error">Erros</dt><dd>{{ activity.incorrect_answers }}</dd></div>
+      <div class="metric-card">
+        <dt>Taxa de acerto</dt>
+        <dd>{% if activity.accuracy.percent is None %}<span class="metric-empty">Sem dados</span>{% else %}{{ activity.accuracy.percent|floatformat:1 }}%{% endif %}</dd>
+        <small>{% if activity.accuracy.percent is None %}Ainda sem tentativas válidas.{% else %}Acertos: {{ activity.accuracy.numerator }} de {{ activity.accuracy.denominator }} {% if activity.accuracy.denominator == 1 %}tentativa válida{% else %}tentativas válidas{% endif %}.{% endif %}</small>
+      </div>
     </dl>
   </section>
 
-  <section class="dashboard-section" aria-labelledby="reviews-title">
-    <h2 id="reviews-title">Revisões</h2>
-    <p class="field-help">A data de referência é {{ reviews.reference_date|date:"d/m/Y" }}, no fuso do espaço.</p>
-    <dl class="metric-grid">
-      <div class="metric-card"><dt>Concluídas hoje</dt><dd>{{ reviews.completed_today }}</dd><small>Respostas de revisão válidas concluídas na data de referência.</small></div>
-      <div class="metric-card"><dt>Atrasadas</dt><dd><a href="{% url 'reviews:queue' %}?section=OVERDUE" aria-label="{{ reviews.overdue }} revisões atrasadas">{{ reviews.overdue }}</a></dd><small>Revisões pendentes com vencimento anterior a hoje.</small></div>
-      <div class="metric-card"><dt>Devidas hoje</dt><dd><a href="{% url 'reviews:queue' %}?section=DUE" aria-label="{{ reviews.due }} revisões devidas hoje">{{ reviews.due }}</a></dd><small>Revisões pendentes com vencimento hoje.</small></div>
-      <div class="metric-card"><dt>Futuras</dt><dd><a href="{% url 'reviews:queue' %}?section=FUTURE" aria-label="{{ reviews.future }} revisões futuras">{{ reviews.future }}</a></dd><small>Revisões pendentes com vencimento posterior a hoje.</small></div>
-    </dl>
-    <p><a href="{% url 'reviews:queue' %}">Abrir fila de revisões existente</a></p>
-  </section>
-
-  <section class="dashboard-section" aria-labelledby="discipline-title">
-    <h2 id="discipline-title">Desempenho por disciplina</h2>
-    <p class="field-help">Cada linha usa tentativas válidas vinculadas à disciplina atual. Sem amostra não é uma taxa de 0%.</p>
-    {% include "accounts/_performance_table.html" with breakdown=disciplines label="Disciplina" table_labelledby="discipline-title" %}
-  </section>
-
-  <section class="dashboard-section" aria-labelledby="subject-title">
-    <h2 id="subject-title">Desempenho por assunto</h2>
-    <p class="field-help">Cada linha usa tentativas válidas vinculadas ao assunto atual.</p>
-    {% include "accounts/_performance_table.html" with breakdown=subjects label="Assunto" table_labelledby="subject-title" %}
-  </section>
-
-  <section class="dashboard-section" aria-labelledby="error-category-title">
-    <h2 id="error-category-title">Categorias de erro</h2>
-    <p class="field-help">A frequência considera erros de tentativas válidas com classificação atual.</p>
-    {% if error_categories.eligible_errors == 0 %}
-      <p class="empty-state">Ainda não há erros válidos para classificar.</p>
-    {% else %}
-      <ul class="category-list">
-        {% for row in observed_error_categories %}<li><strong>{{ row.display_name }}:</strong> {{ row.errors }}</li>{% endfor %}
-        {% if error_categories.unclassified_errors %}<li><strong>Erros válidos sem classificação:</strong> {{ error_categories.unclassified_errors }} <span class="muted">(resíduo analítico, não uma categoria persistida)</span></li>{% endif %}
-      </ul>
-    {% endif %}
-  </section>
+  {% include "accounts/_performance_charts.html" %}
 {% endblock %}

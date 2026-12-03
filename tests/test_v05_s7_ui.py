@@ -187,12 +187,16 @@ def test_ui_confirmation_requires_preview_phrase_and_reuploaded_pair(
     cancelled = client.post(url, {"action": "cancel", "csrfmiddlewaretoken": csrf})
     assert cancelled.status_code == 200
     assert b"cancelada" in cancelled.content
+    assert cancelled.content.count(b"nenhum dado foi alterado.") == 1
     invalid = client.post(url, {"action": "confirm", **upload()})
     assert b"RESTAU" in invalid.content.upper()
+    assert b'class="feedback feedback-error" role="alert"' in invalid.content
     assert _sha(active) == before
     preview = client.post(url, {"action": "preview", **upload()})
     assert preview.status_code == 200
     assert b"Contagens atuais e do backup" in preview.content
+    assert b'class="restore-comparison"' in preview.content
+    assert preview.content.count(b"Backup validado em c") == 1
     token = preview.context["token"]
     root = tmp_path / "recovery"
     root.mkdir()
@@ -208,7 +212,7 @@ def test_ui_confirmation_requires_preview_phrase_and_reuploaded_pair(
             },
         )
     assert confirmed.status_code == 200
-    assert b"Restore preparado" in confirmed.content
+    assert "Restauração preparada" in confirmed.content.decode("utf-8")
     assert len(list(root.glob("*/ticket.json"))) == 1
     assert _sha(active) == before
     ticket = confirmed.context["ticket"]
@@ -217,7 +221,8 @@ def test_ui_confirmation_requires_preview_phrase_and_reuploaded_pair(
             url,
             {"action": "cancel_prepared", "ticket": ticket, "csrfmiddlewaretoken": csrf},
         )
-    assert b"pendente descartado" in discarded.content
+    discarded_html = discarded.content.decode("utf-8")
+    assert discarded_html.count("Restauração pendente descartada.") == 1
     assert not (root / ticket).exists()
     assert not (root / f"pre-{ticket}.sqlite3").exists()
     assert _sha(active) == before

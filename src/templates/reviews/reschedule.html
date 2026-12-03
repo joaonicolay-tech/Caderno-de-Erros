@@ -2,6 +2,7 @@
 
 {% block title %}Reagendar revisão — Caderno de Erros{% endblock %}
 
+{% block main_class %} management-form{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Trilha de navegação">
     <ol>
@@ -15,12 +16,12 @@
     <h2 id="review-title">{{ review.question.draft_title|default:review.question.id }}</h2>
     <dl class="summary-list">
       <div><dt>Etapa</dt><dd>{{ review.stage_code }}</dd></div>
-      <div><dt>Data operacional atual</dt><dd>{{ review.current_due_date|date:"d/m/Y" }}</dd></div>
-      <div><dt>Data original prevista</dt><dd>{{ review.first_due_date|date:"d/m/Y" }}</dd></div>
+      <div><dt>Data marcada</dt><dd>{{ review.current_due_date|date:"d/m/Y" }}</dd></div>
+      <div><dt>Data prevista no início</dt><dd>{{ review.first_due_date|date:"d/m/Y" }}</dd></div>
     </dl>
-    <p>A operação preserva a data original, a etapa, as tentativas e o histórico.</p>
+    <p>O reagendamento muda a data marcada. A data original, a etapa da revisão, as tentativas e o histórico são preservados.</p>
   </section>
-  {% if stale_conflict %}<p class="feedback feedback-error" role="alert">A Review mudou. Nenhuma alteração foi aplicada; recarregue esta tela antes de confirmar novamente.</p>{% endif %}
+  {% if stale_conflict %}<p class="feedback feedback-error" role="alert">A revisão mudou antes da confirmação. Recarregue a página e confira a data antes de tentar novamente.</p>{% endif %}
   <form method="post">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="feedback feedback-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}

@@ -13,7 +13,7 @@ from urllib.parse import unquote
 from detect_secrets.core.secrets_collection import SecretsCollection
 from detect_secrets.settings import default_settings
 
-from scripts.source_release import CODE, digest, payload
+from scripts.source_release import BINARY_SIGNATURES, CODE, digest, payload
 
 
 def check() -> dict[str, Any]:
@@ -25,6 +25,8 @@ def check() -> dict[str, Any]:
             if current.get(row["path"]) != row["sha256"]:
                 raise RuntimeError("Qualified migration/catalog baseline changed")
     for name, raw in files.items():
+        if name in BINARY_SIGNATURES:
+            continue
         text = raw.decode("utf-8")
         if re.search(r"(?i)[a-z]:[\\/]+Users[\\/]+[^\\/\s<]", text):
             raise RuntimeError("Personal home path in public source: " + name)
@@ -56,7 +58,7 @@ def check() -> dict[str, Any]:
     ):
         if not settings.plugins:
             raise RuntimeError("No active secret detectors")
-        for name in files:
+        for name in files.keys() - BINARY_SIGNATURES.keys():
             collection.scan_file(str(CODE / name))
     findings: dict[str, Any] = collection.json()
     # Baseline stores hashes of public files. Match only the digest token on a
