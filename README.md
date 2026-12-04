@@ -31,7 +31,7 @@ Foi pensado para o estudo individual de estudantes e pessoas que se preparam par
 | **Revisar no momento certo** | Consultar as revisões atrasadas, de hoje e futuras. O ciclo passa por D1, D7, D14 e D30 e volta à etapa D1 quando há erro na revisão. |
 | **Escolher o próximo assunto** | Consultar recomendações explicáveis, que consideram dificuldade, atrasos, erros repetidos e queda recente de desempenho. |
 | **Consultar o desempenho** | Ver a proporção de acertos e erros nas tentativas válidas e consultar gráficos por disciplina, assunto e categoria de erro. Os números detalhados ficam disponíveis junto a cada gráfico. |
-| **Cuidar dos seus dados** | Exportar o acervo no formato CEI, criar backups SQLite e conferir uma restauração antes de aplicá-la com o aplicativo parado. |
+| **Cuidar dos seus dados** | Exportar o acervo no formato CEI, criar backups SQLite e conferir uma restauração em cópia isolada. A aplicação da restauração exige o encerramento do aplicativo. |
 
 <details>
 <summary>Ver a resolução de uma questão e o feedback da resposta</summary>
@@ -89,6 +89,10 @@ Fechar a janela do Chrome mantém o servidor ativo. **Abrir CEI** reabre a inter
 ### Instalação local protegida
 
 O ZIP da versão fornece código, recursos gráficos e manifesto, com dependências fixadas. A execução ainda exige o ambiente descrito acima. O modo de uso real é vinculado à instalação qualificada e ao artefato aprovado. Uma nova versão exige autorização própria e um backup físico testado antes da atualização.
+
+Para conferir o ZIP de fonte, compare seu SHA-256 com o publicado e use
+`python scripts/source_release.py verify <arquivo.zip>` a partir do código
+da mesma versão. O manifesto permite conferir os arquivos do pacote.
 
 ## Tecnologias e limites
 

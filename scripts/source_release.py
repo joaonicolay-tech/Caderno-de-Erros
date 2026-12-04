@@ -59,22 +59,45 @@ def validate_name(name: str) -> None:
         ".git",
         ".venv",
         ".tools",
+        ".codex",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".pytest-tmp",
+        ".ruff_cache",
         "__pycache__",
+        "dist",
         "evidence",
-        "user",
+        "logs",
         "backups",
         "installed",
+        "user",
         "validation",
+        "var",
     }
-    if any(p.casefold() in blocked for p in parts) or PurePosixPath(name).name.casefold() in {
-        ".local-r1.json",
-        ".env",
-        "secret.txt",
-        "release-authorization.json",
-    }:
+    leaf = PurePosixPath(name).name.casefold()
+    if (
+        any(p.casefold() in blocked for p in parts)
+        or leaf in {".local-r1.json", ".env", "secret.txt"}
+        or leaf.startswith((".env.", "release-authorization"))
+    ):
         raise ValueError("Private instance material is not source")
     if name.lower().endswith(
-        (".db", ".db3", ".sqlite", ".sqlite3", "-wal", "-shm", "-journal", ".pem", ".key", ".bak")
+        (
+            ".db",
+            ".db3",
+            ".sqlite",
+            ".sqlite3",
+            "-wal",
+            "-shm",
+            "-journal",
+            ".pem",
+            ".key",
+            ".pfx",
+            ".p12",
+            ".bak",
+            ".sql",
+            ".log",
+        )
     ):
         raise ValueError("Database, backup or secret is not source")
 

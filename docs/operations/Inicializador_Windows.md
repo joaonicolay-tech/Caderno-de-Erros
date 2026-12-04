@@ -2,7 +2,9 @@
 
 ## Experimentar a prévia
 
-Na Área de Trabalho, abra **CEI - Mesa de Estudos (previa sintetica)**.
+Na cópia sintética, conclua a preparação e o bootstrap descritos no
+[README](../../README.md). Abra **Abrir CEI.cmd** nessa cópia ou use o atalho
+**CEI - Mesa de Estudos (previa sintetica)** depois de criá-lo.
 O painel abre no Chrome em `http://127.0.0.1:8765/` quando o servidor da prévia
 está pronto. O modo aplicativo abre uma janela dedicada sem a barra de abas
 ou endereços. Use somente conteúdo fictício.
@@ -50,7 +52,7 @@ Uma operação demorada pode prolongar o encerramento. As operações offline de
 recuperação continuam disponíveis pelo fluxo da V1.0 depois de parar o servidor.
 Os scripts provisórios anteriores continuam aplicáveis às sessões que eles próprios iniciaram.
 
-## Integração pessoal futura
+## Instalação pessoal qualificada
 
 Os parâmetros reservados estão em `desktop-pessoal.example.toml`. O modelo
 está inativo e não é carregado pela prévia. A rota pessoal usa
