@@ -414,7 +414,7 @@ def test_reschedule_rejects_invalid_context_and_stale_version_atomically() -> No
     review = _question(workspace, "reschedule guards").reviews.get()
     service = ReviewScheduleService(workspace_id=workspace.id, clock=CLOCK)
 
-    with pytest.raises(ValidationError, match="hoje ou futura"):
+    with pytest.raises(ValidationError, match="hoje ou uma data futura"):
         service.reschedule(
             review_id=review.id,
             new_due_date=date(2026, 9, 19),

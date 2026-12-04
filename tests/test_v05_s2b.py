@@ -211,7 +211,7 @@ def test_replacement_and_second_correction_form_one_effective_chain() -> None:
     assert chain.tip == final
     assert Attempt.objects.filter(question=question, status=AttemptStatus.VALID).count() == 1
     assert AnalyticsService(workspace_id=workspace.id).activity().attempts == 1
-    with pytest.raises(AttemptCorrectionConflictError, match="ponta efetiva mudou"):
+    with pytest.raises(AttemptCorrectionConflictError, match="A tentativa atual mudou"):
         service.replace(
             attempt_id=original.id,
             expected_tip_id=replacement.id,
@@ -294,7 +294,7 @@ def test_void_requires_reason_workspace_and_fresh_valid_tip() -> None:
         expected_tip_id=attempt.id,
         reason_code="FIRST_VOID",
     )
-    with pytest.raises(AttemptCorrectionConflictError, match="ponta efetiva"):
+    with pytest.raises(AttemptCorrectionConflictError, match="A tentativa atual mudou"):
         service.void(
             attempt_id=attempt.id,
             expected_tip_id=attempt.id,
