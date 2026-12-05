@@ -102,5 +102,6 @@ O CEI atende a **um usuário no próprio computador**. Seus recursos atuais incl
 
 - [Formato de exportação CEI](docs/CEI_EXPORT_1_0.md)
 - [Operação local, backups e recuperação](docs/V1.0_Local_r1_Operacao.md)
+- [Parada verificada para restauração offline](docs/operations/Inicializador_Windows.md#restauração-offline)
 - [Base técnica e limitações registradas da V1.0](docs/RELEASE_NOTES_V1.0_LOCAL_R1.md)
 - [Apresentação original da distribuição V1.0](docs/V1.0_Local_r1_Apresentacao_Original.md)

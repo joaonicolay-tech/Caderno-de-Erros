@@ -49,8 +49,38 @@ inicializador não inclui argumentos, conteúdo HTTP, caminhos pessoais ou segre
 A parada solicita `stop` pelo pipe do próprio worker e aguarda sua saída.
 A perda do supervisor fecha o pipe e também provoca a parada cooperativa.
 Uma operação demorada pode prolongar o encerramento. As operações offline de
-recuperação continuam disponíveis pelo fluxo da V1.0 depois de parar o servidor.
+recuperação seguem o procedimento abaixo.
 Os scripts provisórios anteriores continuam aplicáveis às sessões que eles próprios iniciaram.
+
+## Restauração offline
+
+Prepare e valide o ticket e o pré-backup de retorno com o fluxo de recuperação
+do CEI. Antes de aplicar o ticket, confirme todas estas condições:
+
+1. Encerre cooperativamente pelo inicializador da instalação correspondente.
+   Aguarde a confirmação de parada e confira a saída do servidor e dos demais
+   processos locais do CEI daquela sessão. Fechar a janela do Chrome, por si
+   só, mantém o servidor ativo.
+2. Confirme que a porta da instalação ficou sem escuta, usando
+   `Get-NetTCPConnection -State Listen -LocalPort <porta>` ou o Monitor de
+   Recursos. Use 8765 para a demonstração padrão e 8000 para a instalação pessoal
+   padrão. Uma falha na consulta deixa a condição sem confirmação.
+3. Confirme que nenhum processo conhecido, como outro servidor do CEI, um
+   comando de manutenção ou uma ferramenta SQLite, está usando o banco.
+   Mantenha o CEI e esses processos parados até concluir a verificação final.
+4. Preserve o pré-backup de retorno e seu manifesto em local admitido. Confira
+   sua integridade e possibilidade de recuperação antes de aplicar o ticket.
+
+Execute a aplicação offline somente depois dessas verificações.
+Confira o resultado do comando, a integridade do SQLite, as chaves estrangeiras
+e o verificador de integridade do CEI. Compare o banco com os dados esperados
+do backup antes de retomar o uso. Diante de dúvida sobre processos ou de falha
+de integridade, mantenha o servidor parado e siga o procedimento de retorno
+com o pré-backup preservado. [Operação local e recuperação](../V1.0_Local_r1_Operacao.md)
+
+A verificação é operacional. Outro processo ainda pode abrir o banco entre a
+conferência e a substituição. Uma melhoria futura é coordenar a exclusão entre
+o servidor e a restauração.
 
 ## Instalação pessoal qualificada
 
