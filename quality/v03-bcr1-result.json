@@ -21,7 +21,7 @@
         },
         "ram_bytes": 17179869184,
         "storage": {
-          "path": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-bcr1-df2ditkj",
+          "path": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-bcr1-exemplo",
           "type": "unavailable",
           "free_bytes": 93148286976
         },
@@ -1296,7 +1296,7 @@
         },
         "ram_bytes": 17179869184,
         "storage": {
-          "path": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-bcr1-df2ditkj",
+          "path": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-bcr1-exemplo",
           "type": "unavailable",
           "free_bytes": 93145485312
         },
@@ -2571,7 +2571,7 @@
         },
         "ram_bytes": 17179869184,
         "storage": {
-          "path": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-bcr1-df2ditkj",
+          "path": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-bcr1-exemplo",
           "type": "unavailable",
           "free_bytes": 93142032384
         },

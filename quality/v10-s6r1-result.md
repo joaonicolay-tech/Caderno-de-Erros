@@ -88,7 +88,7 @@ docs/operations/temporary-test-evidence.md coerente com PRES-01. Manifesto quali
 
 ## 22. PRIV-01
 
-RESOLVED mantido.33relatórios sanitizados byte-equal; novas evidências canônicas sem usuário local/home/Documents-Codex/AppData pessoal. Prefixos reais somente em brutos fora do Git; hook oficialPASS.
+RESOLVED mantido.33relatórios sanitizados byte-equal; novas evidências canônicas sem usuário local C:/CEI-Perfil-Exemplo/AppData pessoal. Prefixos reais somente em brutos fora do Git; hook oficialPASS.
 
 ## 23. PRES-01
 

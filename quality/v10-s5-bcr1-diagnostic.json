@@ -506,7 +506,7 @@
       ],
       "profile_cumulative": [
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 46,
           "function": "<lambda>",
           "primitive_calls": 1,
@@ -695,7 +695,7 @@
           "cumulative_seconds": 2.4924929000000002
         },
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 11,
           "function": "trace",
           "primitive_calls": 15,
@@ -1074,7 +1074,7 @@
       ],
       "profile_cumulative": [
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 46,
           "function": "<lambda>",
           "primitive_calls": 1,
@@ -1658,7 +1658,7 @@
       ],
       "profile_cumulative": [
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 46,
           "function": "<lambda>",
           "primitive_calls": 1,
@@ -2276,7 +2276,7 @@
           "cumulative_seconds": 0.3067322
         },
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 11,
           "function": "trace",
           "primitive_calls": 3,
@@ -2866,7 +2866,7 @@
           "cumulative_seconds": 0.041875800000000005
         },
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 11,
           "function": "trace",
           "primitive_calls": 5,
@@ -3596,7 +3596,7 @@
           "cumulative_seconds": 0.036681000000000005
         },
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 11,
           "function": "trace",
           "primitive_calls": 4,
@@ -4003,7 +4003,7 @@
           "cumulative_seconds": 1.9315033000000001
         },
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 11,
           "function": "trace",
           "primitive_calls": 2,
@@ -4486,7 +4486,7 @@
       ],
       "profile_cumulative": [
         {
-          "file": "C:\\Users\\joaon\\AppData\\Local\\Temp\\cei-s5-diagnostic.py",
+          "file": "C:\\\\CEI-Exemplo\\\\Temp\\\\cei-s5-diagnostic.py",
           "line": 46,
           "function": "<lambda>",
           "primitive_calls": 1,
