@@ -304,6 +304,31 @@ class DesktopDesktopPreviewTests(unittest.TestCase):
             session.stop.set()
             thread.join(20)
 
+    def test_reopen_waits_for_previous_chrome_profile(self) -> None:
+        chrome = ChromeApp()
+        previous = Mock()
+        previous.poll.return_value = None
+        chrome.process = previous
+        chrome.frame = 100
+        reopened = Mock()
+        reopened.poll.return_value = None
+
+        def release_profile(*, timeout: float) -> int:
+            if timeout < 4:
+                raise subprocess.TimeoutExpired("chrome", timeout)
+            return 0
+
+        previous.wait.side_effect = release_profile
+        with (
+            patch.object(chrome.windows, "belongs_to", return_value=False),
+            patch.object(chrome.windows, "visible_frames", return_value=[200]),
+            patch("scripts.desktop_runtime._launch_chrome", return_value=reopened) as launch,
+        ):
+            chrome.open(self.config)
+        launch.assert_called_once_with(self.config)
+        self.assertIs(chrome.process, reopened)
+        self.assertEqual(chrome.frame, 200)
+
     def test_real_chrome_closes_only_its_window_after_server(self) -> None:
         launcher_class = runpy.run_path(str(CODE / "scripts/mesa.pyw"))["Launcher"]
         signal = WindowSignal(self.config.control)

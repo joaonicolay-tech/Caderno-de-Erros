@@ -108,9 +108,9 @@ class ChromeApp:
             if self.frame is not None and self._frame_exists(self.process, self.frame):
                 self.windows.activate(self.frame, self.process.pid)
                 return
-            # O fechamento manual normalmente faz o Chrome sair; aguarde antes de relançar.
+            # A janela pode sumir antes de o processo liberar o perfil dedicado.
             try:
-                self.process.wait(timeout=3)
+                self.process.wait(timeout=8)
             except subprocess.TimeoutExpired as exc:
                 raise OSError("O perfil do CEI ainda está em uso.") from exc
 
