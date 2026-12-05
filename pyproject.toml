@@ -4,6 +4,8 @@ version = "1.1.0"
 description = "FundaÃ§Ã£o local do Caderno de Erros Inteligente"
 readme = "README.md"
 requires-python = "==3.13.15"
+license = "MIT"
+license-files = ["LICENSE", "LICENSING.md", "src/static/vendor/htmx-LICENSE.txt"]
 dependencies = [
     "Django==5.2.17",
 ]

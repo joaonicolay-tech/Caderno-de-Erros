@@ -105,3 +105,10 @@ O CEI atende a **um usuário no próprio computador**. Seus recursos atuais incl
 - [Parada verificada para restauração offline](docs/operations/Inicializador_Windows.md#restauração-offline)
 - [Base técnica e limitações registradas da V1.0](docs/RELEASE_NOTES_V1.0_LOCAL_R1.md)
 - [Apresentação original da distribuição V1.0](docs/V1.0_Local_r1_Apresentacao_Original.md)
+
+## Licença
+
+O código original e a documentação técnica original do CEI são disponibilizados
+sob a [licença MIT](LICENSE). As condições sobre marca, recursos gráficos,
+registros históricos e componentes de terceiros estão no
+[escopo da licença](LICENSING.md).
