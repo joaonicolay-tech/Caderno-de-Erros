@@ -2,6 +2,9 @@
 
 Decisão humana de V0.5-S7 registrada em `tasks/plans/v05-s7-portability-plan.md`. Este formato é um ZIP com JSON UTF-8; não é o backup SQLite operacional. Um leitor comum de ZIP e JSON basta para interpretá-lo. A importação exige instalação compatível com destino funcional vazio e preserva UUIDs, sem merge.
 
+Na V1.1.0, a exportação mantém este formato e grava `V1.1.0` como produtor.
+A importação lógica permanece desabilitada na distribuição Local r1.
+
 ## Contêiner e manifesto
 
 O nome sugerido é `cei-export-AAAA-MM-DD.zip`. A raiz contém exatamente `manifest.json`, `README.txt` e os JSON da tabela abaixo. Não há diretórios nem membros extras. Todos os JSON usam UTF-8 sem BOM; cada conjunto é um array de objetos, inclusive quando vazio. Registros são ordenados pelo UUID `id`. Chaves dos objetos têm ordem lexicográfica na emissão; a ordem das chaves não é semântica. Referências são UUIDs em texto canônico com hífens. A ausência é `null`; não se omitem campos definidos. Datas civis usam `YYYY-MM-DD`; instantes, ISO 8601 com offset UTC. Decimais são strings para preservar precisão. Booleanos são booleanos JSON. Inteiros são inteiros JSON.

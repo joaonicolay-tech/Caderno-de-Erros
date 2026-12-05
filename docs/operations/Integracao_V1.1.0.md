@@ -8,6 +8,9 @@ O ZIP não contém banco, backups, segredo, configuração privada, runtime ou a
 
 ## Produzir e conferir o ZIP
 
+Este procedimento prepara um artefato para nova qualificação protegida. Para
+experimentar a distribuição pública, consulte o [README](../../README.md).
+
 ```powershell
 python scripts/source_release.py build --installed --output CEI-V1.1.0-Mesa-de-Estudos.zip
 python scripts/source_release.py verify --installed CEI-V1.1.0-Mesa-de-Estudos.zip
@@ -63,6 +66,6 @@ offline aprovado, em nova autorização para substituição. Guarde o estado
 posterior para conciliação. A recuperação do snapshot pode perder alterações
 posteriores ao backup.
 
-Exportações CEI 1.0 produzidas pela V1.0 são aceitas pela V1.1.0. A V1.0
-publicada pode recusar exportações identificadas com o novo produtor.
+A exportação mantém o formato CEI 1.0 e identifica a versão produtora no
+manifesto. A importação lógica permanece desabilitada no perfil Local r1.
 Para retorno, use o banco compatível ou um backup físico validado.
